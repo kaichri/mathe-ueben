@@ -11,8 +11,8 @@
 const SPIELERIN = "Emma";
 
 /* Programmversion für den Reiter „Version" in den Einstellungen; Historie im README. */
-const APP_VERSION = "1.3.5";
-const VERSION_STAND = "25. November 2026";
+const APP_VERSION = "1.3.6";
+const VERSION_STAND = "4. Dezember 2026";
 
 const EINSTELLUNGEN = {
   divisionMitRestAktiv: true, // true = 4 Divisionen mit Rest, false = ohne Rest
@@ -5061,6 +5061,30 @@ const extraUebung = (function () {
     kopf.appendChild(element("p", "sprech-ziel", paket.thema.kurz));
     behaelter.appendChild(kopf);
 
+    // Optionale Unterthemen-Tabs (z. B. bei Geld: Gemischt, Cent→Euro, Verdoppeln, Halbieren)
+    if (Array.isArray(paket.thema.unterthemen) && paket.thema.unterthemen.length > 0 && opts.aufUnterthema) {
+      const reiter = element("div", "extra-unterthemen");
+      reiter.setAttribute("role", "group");
+      reiter.setAttribute("aria-label", "Übungsschwerpunkt wählen");
+      paket.thema.unterthemen.forEach(function (u) {
+        const aktiv = paket.unterthema && paket.unterthema.id === u.id;
+        const knopf = element("button", "extra-unterthema" + (aktiv ? " aktiv" : ""), u.titel);
+        knopf.type = "button";
+        knopf.dataset.unterthema = u.id;
+        knopf.setAttribute("aria-pressed", String(aktiv));
+        knopf.addEventListener("click", function () {
+          opts.aufUnterthema(u.id);
+        });
+        reiter.appendChild(knopf);
+      });
+      behaelter.appendChild(reiter);
+    }
+
+    // Optionaler kurzer Merksatz (z. B. beim Geld-Üben)
+    if (paket.merksatz) {
+      behaelter.appendChild(element("p", "extra-merksatz", "💡 Merke: " + paket.merksatz));
+    }
+
     // Optionaler Lesetext (bei Leseverständnis)
     if (paket.lesetext) {
       const leseKarte = element("div", "sterne-karte extra-lesetext");
@@ -5104,6 +5128,9 @@ const extraUebung = (function () {
           zeile.appendChild(element("span", "extra-ausdruck", aufgabe.ausdruck));
         }
         const knotenListe = aufgabe.felder.map(function (f) {
+          if (f.vor) {
+            zeile.appendChild(element("span", "extra-einheit", f.vor));
+          }
           const inp = element("input", "eingabe extra-zahl");
           inp.type = "text";
           inp.inputMode = "numeric";
@@ -5128,6 +5155,29 @@ const extraUebung = (function () {
             eintrag.inp.classList.add(stimmt ? "richtig" : "falsch");
             eintrag.inp.disabled = true;
           });
+          return { ok: ok, karte: karte, kontrolle: kontrolle, aufgabe: aufgabe };
+        });
+      } else if (aufgabe.typ === "euro-eingabe") {
+        const zeile = element("div", "extra-eingabezeile");
+        if (aufgabe.ausdruck) {
+          zeile.appendChild(element("span", "extra-ausdruck", aufgabe.ausdruck));
+        }
+        const inp = element("input", "eingabe mittel extra-euro");
+        inp.type = "text";
+        inp.inputMode = "decimal";
+        inp.autocomplete = "off";
+        inp.spellcheck = false;
+        inp.placeholder = "0,00";
+        inp.maxLength = 10;
+        inp.setAttribute("aria-label", "Geldbetrag in Euro eingeben");
+        zeile.appendChild(inp);
+        zeile.appendChild(element("span", "extra-einheit", "€"));
+        karte.appendChild(zeile);
+        pruefer.push(function () {
+          const ok = Boolean(MATHE_THEMEN &&
+            MATHE_THEMEN.euroAntwortStimmt(inp.value, aufgabe.zielCent, aufgabe.zweiNachkommastellen));
+          inp.classList.add(ok ? "richtig" : "falsch");
+          inp.disabled = true;
           return { ok: ok, karte: karte, kontrolle: kontrolle, aufgabe: aufgabe };
         });
       } else if (aufgabe.typ === "uhr-eingabe") {
@@ -5495,19 +5545,23 @@ const extraUebung = (function () {
     behaelter.appendChild(aktionen);
   }
 
-  function oeffneMatheThema(themaId) {
+  function oeffneMatheThema(themaId, unterthemaId) {
     if (!MATHE_THEMEN) { return; }
-    const paket = MATHE_THEMEN.erzeuge(themaId, modus);
+    const paket = MATHE_THEMEN.erzeuge(themaId, modus, unterthemaId);
     const inhalt = document.getElementById("matheThemaInhalt");
     if (!inhalt) { return; }
+    const aktivUnter = paket.unterthema ? paket.unterthema.id : undefined;
     rendereRunde(inhalt, paket, {
       figur: themenSymbol(),
       aufZurueck: function () {
         zeigeStartErgebnis();
         zeigeBildschirm("startBildschirm");
       },
+      aufUnterthema: function (neuUnterId) {
+        oeffneMatheThema(themaId, neuUnterId);
+      },
       aufNeu: function () {
-        oeffneMatheThema(themaId);
+        oeffneMatheThema(themaId, aktivUnter);
       }
     });
     zeigeBildschirm("matheThemaBildschirm");

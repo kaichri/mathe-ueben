@@ -1,13 +1,14 @@
 /* ------------------------------------------------------------------
    mathe-themen.js
-   7 kindgerechte Mathe-Themen für die 3. Klasse Volksschule (Raum 1000):
+   8 kindgerechte Mathe-Themen für die 3. Klasse Volksschule (Raum 1000):
      1. groessen     – Längen & Gewichte (m/cm, km/m, kg/g)
-     2. stellenwert  – Zahlen zerlegen, H/Z/E, Nachbarn & Ordnen
-     3. runden       – Runden auf Z/H & Überschlagen
-     4. uhr          – Analoge Uhr (SVG) ablesen & weiterrechnen
-     5. geometrie    – Formen, Körper, Spiegelachsen & Würfelgebäude (SVG)
-     6. mauern       – Rechenmauern & Rechendreiecke
-     7. schriftlich  – Schriftliches Addieren & Subtrahieren Schritt für Schritt
+     2. geld         – Geld: Euro & Cent (Kommaschreibweise, Verdoppeln, Halbieren, Alltag)
+     3. stellenwert  – Zahlen zerlegen, H/Z/E, Nachbarn & Ordnen
+     4. runden       – Runden auf Z/H & Überschlagen
+     5. uhr          – Analoge Uhr (SVG) ablesen & weiterrechnen
+     6. geometrie    – Formen, Körper, Spiegelachsen & Würfelgebäude (SVG)
+     7. mauern       – Rechenmauern & Rechendreiecke
+     8. schriftlich  – Schriftliches Addieren & Subtrahieren Schritt für Schritt
    ------------------------------------------------------------------ */
 (function (umgebung, factory) {
   "use strict";
@@ -27,6 +28,20 @@
       titel: "Längen & Gewichte",
       kurz: "Meter, Zentimeter, Kilometer, Kilogramm und Gramm umrechnen",
       anzahl: 8
+    },
+    {
+      id: "geld",
+      symbol: "💶",
+      titel: "Geld: Euro & Cent",
+      kurz: "Cent & Euro mit Komma umwandeln, verdoppeln, halbieren und im Alltag rechnen",
+      anzahl: 8,
+      unterthemen: [
+        { id: "gemischt", titel: "Gemischt", merksatz: "1 Euro = 100 Cent · Lies jede Aufgabe in Ruhe und achte auf die Nullen nach dem Komma!" },
+        { id: "cent_zu_euro", titel: "Cent → Euro", merksatz: "100 Cent = 1 Euro. Bei Cent → Euro steht das Komma zwei Stellen von rechts (z. B. 8 c = 0,08 €)." },
+        { id: "euro_zu_cent", titel: "Euro → Cent & Zerlegen", merksatz: "1 Euro = 100 Cent. Bei Euro → Cent multiplizieren wir mit 100 (z. B. 5,02 € = 502 c)." },
+        { id: "verdoppeln", titel: "Verdoppeln", merksatz: "Das Doppelte bedeutet mal 2. Du kannst den Betrag auch zweimal zusammenzählen." },
+        { id: "halbieren", titel: "Halbieren", merksatz: "Die Hälfte bedeutet durch 2. Prüfe dein Ergebnis, indem du es wieder verdoppelst!" }
+      ]
     },
     {
       id: "stellenwert",
@@ -724,21 +739,403 @@
   }
 
   /* =====================================================================
+     8. GELD: EURO & CENT (Umwandeln mit Komma, Verdoppeln, Halbieren, Alltag)
+     ===================================================================== */
+
+  function euroFormat(cent) {
+    var euro = Math.floor(cent / 100);
+    var rest = cent % 100;
+    var euroText = euro >= 1000 ? String(euro).replace(/\B(?=(\d{3})+(?!\d))/g, ".") : String(euro);
+    return euroText + "," + (rest < 10 ? "0" : "") + rest + " €";
+  }
+
+  function euroGlattFormat(euro) {
+    return (euro >= 1000 ? String(euro).replace(/\B(?=(\d{3})+(?!\d))/g, ".") : String(euro)) + " €";
+  }
+
+  function centFormat(cent) {
+    return (cent >= 1000 ? String(cent).replace(/\B(?=(\d{3})+(?!\d))/g, ".") : String(cent)) + " c";
+  }
+
+  /* Parst einen Euro-Geldbetrag (z. B. "0,08", "4,06 €", "1.600", "5") in ganze Cent.
+     Bei zweiNachkommastellen=true müssen exakt 2 Nachkommastellen angegeben sein (z. B. 0,50 statt 0,5). */
+  function parseEuroCent(text, zweiNachkommastellen) {
+    var roh = String(text || "").trim().replace(/\s*€\s*$/i, "").replace(/\s+/g, "");
+    if (!roh) { return null; }
+    // Tausenderpunkt (z. B. "1.600" oder "1.000,00") nur entfernen, wenn 3 Ziffern folgen
+    var ohneTausender = roh.replace(/\.(\d{3})(?=(?:[.,]|$))/g, "$1");
+    var norm = ohneTausender.replace(".", ",");
+    if (!/^\d+(?:,\d{1,2})?$/.test(norm)) { return null; }
+    var teile = norm.split(",");
+    if (zweiNachkommastellen && (!teile[1] || teile[1].length !== 2)) { return null; }
+    var euro = Number(teile[0]);
+    var centTeil = teile[1] ? Number(teile[1].length === 1 ? teile[1] + "0" : teile[1]) : 0;
+    if (!Number.isFinite(euro) || !Number.isFinite(centTeil)) { return null; }
+    return euro * 100 + centTeil;
+  }
+
+  function euroAntwortStimmt(eingabeText, zielCent, zweiNachkommastellen) {
+    var wert = parseEuroCent(eingabeText, !!zweiNachkommastellen);
+    return wert !== null && wert === zielCent;
+  }
+
+  /* Tag 1: Cent -> Euro mit Komma */
+  function baueCentZuEuroKlein() {
+    var c = waehle([2, 3, 4, 5, 6, 7, 8, 9]);
+    return {
+      id: neueId("geld"), typ: "euro-eingabe", schluessel: "c2e-kl|" + c,
+      badge: "Cent → Euro",
+      frage: "Schreibe in Euro (achte auf die Null nach dem Komma!):",
+      ausdruck: c + " c =",
+      zielCent: c,
+      zweiNachkommastellen: true,
+      erklaerung: c + " c = " + euroFormat(c) + " (bei einstelligen Cent steht eine 0 direkt nach dem Komma)."
+    };
+  }
+
+  function baueCentZuEuroZehner() {
+    var c = waehle([15, 20, 25, 30, 35, 40, 48, 50, 60, 75, 80, 90, 95]);
+    return {
+      id: neueId("geld"), typ: "euro-eingabe", schluessel: "c2e-zh|" + c,
+      badge: "Cent → Euro",
+      frage: "Schreibe in Euro mit zwei Nachkommastellen:",
+      ausdruck: c + " c =",
+      zielCent: c,
+      zweiNachkommastellen: true,
+      erklaerung: c + " c = " + euroFormat(c) + "."
+    };
+  }
+
+  function baueCentZuEuroNull() {
+    var euro = zufall(1, 9);
+    var c = zufall(1, 9);
+    var gesamt = euro * 100 + c;
+    return {
+      id: neueId("geld"), typ: "euro-eingabe", schluessel: "c2e-null|" + gesamt,
+      badge: "Cent → Euro",
+      frage: "Schreibe in Euro (achte auf die Null!):",
+      ausdruck: gesamt + " c =",
+      zielCent: gesamt,
+      zweiNachkommastellen: true,
+      erklaerung: gesamt + " c = " + euro + " € und " + c + " c = " + euroFormat(gesamt) + "."
+    };
+  }
+
+  function baueCentZuEuroGross() {
+    var pool = [125, 145, 235, 350, 480, 565, 720, 845, 999, 1000];
+    var gesamt = waehle(pool);
+    return {
+      id: neueId("geld"), typ: "euro-eingabe", schluessel: "c2e-gr|" + gesamt,
+      badge: "Cent → Euro",
+      frage: "Schreibe in Euro mit zwei Nachkommastellen:",
+      ausdruck: centFormat(gesamt) + " =",
+      zielCent: gesamt,
+      zweiNachkommastellen: true,
+      erklaerung: centFormat(gesamt) + " = " + euroFormat(gesamt) + "."
+    };
+  }
+
+  function baueCentZerlegenDenkaufgabe() {
+    var euro = zufall(1, 8);
+    var c = waehle([5, 8, 15, 25, 35, 45, 60, 75, 90]);
+    var gesamt = euro * 100 + c;
+    return {
+      id: neueId("geld"), typ: "felder", schluessel: "c-zerl|" + gesamt,
+      badge: "Denkaufgabe",
+      frage: "Du hast " + gesamt + " Cent. Wie viele Euro und Cent sind das?",
+      felder: [
+        { korrekt: euro, einheit: "€ und", max: 3 },
+        { korrekt: c, einheit: "c", max: 2 }
+      ],
+      erklaerung: gesamt + " c = " + euro + " € und " + c + " c (" + euroFormat(gesamt) + ")."
+    };
+  }
+
+  /* Tag 2: Euro -> Cent & Zerlegen */
+  function baueEuroZuCentNull() {
+    var euro = waehle([0, 1, 2, 3, 4, 5, 6, 8]);
+    var c = zufall(1, 9);
+    var gesamt = euro * 100 + c;
+    return {
+      id: neueId("geld"), typ: "felder", schluessel: "e2c-null|" + gesamt,
+      badge: "Euro → Cent",
+      frage: "Schreibe in Cent (1 € = 100 c):",
+      ausdruck: euroFormat(gesamt) + " =",
+      felder: [{ korrekt: gesamt, einheit: "c", max: 4 }],
+      erklaerung: euroFormat(gesamt) + " = " + gesamt + " c" +
+        (euro > 0 ? " (" + euro + " € = " + (euro * 100) + " c, plus " + c + " c)." : ".")
+    };
+  }
+
+  function baueEuroZuCentNormal() {
+    var pool = [120, 145, 235, 360, 475, 650, 825, 1000, 1250];
+    var gesamt = waehle(pool);
+    return {
+      id: neueId("geld"), typ: "felder", schluessel: "e2c-norm|" + gesamt,
+      badge: "Euro → Cent",
+      frage: "Schreibe in Cent:",
+      ausdruck: euroFormat(gesamt) + " =",
+      felder: [{ korrekt: gesamt, einheit: "c", max: 4 }],
+      erklaerung: euroFormat(gesamt) + " = " + centFormat(gesamt) + " (mal 100)."
+    };
+  }
+
+  function baueEuroZerlegen() {
+    var euro = waehle([0, 1, 2, 3, 5, 7, 9, 12]);
+    var c = waehle([4, 7, 9, 15, 25, 45, 60, 80, 95]);
+    var gesamt = euro * 100 + c;
+    return {
+      id: neueId("geld"), typ: "felder", schluessel: "e-zerl|" + gesamt,
+      badge: "Zerlegen",
+      frage: "Zerlege den Geldbetrag in Euro und Cent:",
+      ausdruck: euroFormat(gesamt) + " =",
+      felder: [
+        { korrekt: euro, einheit: "€ und", max: 3 },
+        { korrekt: c, einheit: "c", max: 2 }
+      ],
+      erklaerung: euroFormat(gesamt) + " sind " + euro + " € und " + c + " c."
+    };
+  }
+
+  function baueEuroVerstaendnis() {
+    var vorlagen = [
+      {
+        schluessel: "e-verst|502",
+        frage: "Warum sind 5,02 € genau 502 Cent?",
+        optionen: [
+          "Weil 5 € = 500 c sind und 2 c dazukommen",
+          "Weil 5 € = 50 c sind und 2 c dazukommen",
+          "Weil 5,02 € genau 520 Cent sind"
+        ],
+        richtig: 0,
+        erklaerung: "1 € = 100 c, also 5 € = 500 c und 2 c dazu = 502 c."
+      },
+      {
+        schluessel: "e-verst|008",
+        frage: "Welcher Betrag passt zu 8 Cent?",
+        optionen: ["0,80 €", "0,08 €", "8,00 €"],
+        richtig: 1,
+        erklaerung: "8 Cent sind 0,08 € (0,80 € wären 80 Cent!)."
+      },
+      {
+        schluessel: "e-verst|406",
+        frage: "Welcher Betrag passt zu 406 Cent?",
+        optionen: ["4,60 €", "40,60 €", "4,06 €"],
+        richtig: 2,
+        erklaerung: "406 Cent = 4 € und 6 c = 4,06 €."
+      },
+      {
+        schluessel: "e-verst|090",
+        frage: "Was ist der Unterschied zwischen 0,09 € und 0,90 €?",
+        optionen: [
+          "Es gibt keinen Unterschied",
+          "0,09 € sind 9 Cent und 0,90 € sind 90 Cent",
+          "0,09 € sind 90 Cent und 0,90 € sind 9 Cent"
+        ],
+        richtig: 1,
+        erklaerung: "Die Stelle nach dem Komma zählt: 0,09 € = 9 c, 0,90 € = 90 c."
+      }
+    ];
+    var v = waehle(vorlagen);
+    return {
+      id: neueId("geld"), typ: "auswahl", schluessel: v.schluessel,
+      badge: "Verstehen",
+      frage: v.frage,
+      optionen: v.optionen,
+      richtig: v.richtig,
+      erklaerung: v.erklaerung
+    };
+  }
+
+  /* Tag 3: Verdoppeln */
+  function baueGeldVerdoppelnEuro() {
+    var euro = waehle([15, 20, 35, 45, 65, 75, 120, 145, 220, 250, 350, 400, 450, 600, 800]);
+    var erg = euro * 2;
+    return {
+      id: neueId("geld"), typ: "felder", schluessel: "verd-e|" + euro,
+      badge: "Verdoppeln",
+      frage: "Verdopple den Geldbetrag:",
+      ausdruck: "Das Doppelte von " + euroGlattFormat(euro) + " =",
+      felder: [{ korrekt: erg, einheit: "€", max: 5 }],
+      erklaerung: euroGlattFormat(euro) + " × 2 = " + euroGlattFormat(erg) + "."
+    };
+  }
+
+  function baueGeldVerdoppelnCent() {
+    var cent = waehle([30, 40, 45, 60, 75, 125, 140, 150, 175, 225, 240, 250, 320, 350, 425]);
+    var erg = cent * 2;
+    return {
+      id: neueId("geld"), typ: "euro-eingabe", schluessel: "verd-c|" + cent,
+      badge: "Verdoppeln (mit Cent)",
+      frage: "Verdopple den Geldbetrag:",
+      ausdruck: "Das Doppelte von " + euroFormat(cent) + " =",
+      zielCent: erg,
+      zweiNachkommastellen: false,
+      erklaerung: euroFormat(cent) + " × 2 = " + euroFormat(erg) + "."
+    };
+  }
+
+  function baueGeldVerdoppelnAlltag() {
+    var vorlagen = [
+      { preis: 1800, text: "Ein Spiel kostet 18 €. Wie viel kosten zwei gleiche Spiele?", euroNur: true },
+      { preis: 14500, text: "Julian hat 145 €. Georg hat doppelt so viel. Wie viel hat Georg?", euroNur: true },
+      { preis: 2400, text: "Ein Rucksack kostet 24 €. Wie viel kosten zwei gleiche Rucksäcke?", euroNur: true },
+      { preis: 1250, text: "Ein Buch kostet 12,50 €. Wie viel kosten zwei gleiche Bücher?", euroNur: false },
+      { preis: 340, text: "Ein Eisbecher kostet 3,40 €. Wie viel kosten zwei gleiche Eisbecher?", euroNur: false },
+      { preis: 175, text: "Ein Stickerheft kostet 1,75 €. Wie viel kosten zwei gleiche Stickerhefte?", euroNur: false }
+    ];
+    var v = waehle(vorlagen);
+    var erg = v.preis * 2;
+    if (v.euroNur) {
+      return {
+        id: neueId("geld"), typ: "felder", schluessel: "verd-all|" + v.preis,
+        badge: "Geld im Alltag",
+        frage: v.text,
+        felder: [{ korrekt: erg / 100, einheit: "€", max: 4 }],
+        erklaerung: euroGlattFormat(v.preis / 100) + " × 2 = " + euroGlattFormat(erg / 100) + "."
+      };
+    }
+    return {
+      id: neueId("geld"), typ: "euro-eingabe", schluessel: "verd-all|" + v.preis,
+      badge: "Geld im Alltag",
+      frage: v.text,
+      zielCent: erg,
+      zweiNachkommastellen: false,
+      erklaerung: euroFormat(v.preis) + " × 2 = " + euroFormat(erg) + "."
+    };
+  }
+
+  /* Tag 4: Halbieren (+ Gegenprobe) */
+  function baueGeldHalbierenEuro() {
+    var euro = waehle([40, 60, 70, 90, 120, 150, 180, 240, 300, 500, 700, 800, 900, 1000]);
+    var erg = euro / 2;
+    return {
+      id: neueId("geld"), typ: "felder", schluessel: "halb-e|" + euro,
+      badge: "Halbieren",
+      frage: "Halbiere den Geldbetrag:",
+      ausdruck: "Die Hälfte von " + euroGlattFormat(euro) + " =",
+      felder: [{ korrekt: erg, einheit: "€", max: 4 }],
+      erklaerung: euroGlattFormat(euro) + " : 2 = " + euroGlattFormat(erg) + " (Probe: " + erg + " × 2 = " + euro + ")."
+    };
+  }
+
+  function baueGeldHalbierenCent() {
+    var cent = waehle([60, 80, 120, 140, 160, 240, 250, 300, 350, 420, 450, 500, 640, 700, 860, 900]);
+    var erg = cent / 2;
+    return {
+      id: neueId("geld"), typ: "euro-eingabe", schluessel: "halb-c|" + cent,
+      badge: "Halbieren (mit Cent)",
+      frage: "Halbiere den Geldbetrag:",
+      ausdruck: "Die Hälfte von " + euroFormat(cent) + " =",
+      zielCent: erg,
+      zweiNachkommastellen: false,
+      erklaerung: euroFormat(cent) + " : 2 = " + euroFormat(erg) + "."
+    };
+  }
+
+  function baueGeldHalbierenProbe() {
+    var euro = waehle([300, 500, 700, 900, 400, 600, 800, 1000]);
+    var haelfte = euro / 2;
+    return {
+      id: neueId("geld"), typ: "felder", schluessel: "halb-pr|" + euro,
+      badge: "Prüfe mit Probe",
+      frage: "Halbiere " + euroGlattFormat(euro) + " und mache die Probe durch Verdoppeln:",
+      felder: [
+        { vor: "Hälfte:", korrekt: haelfte, einheit: "€", max: 4 },
+        { vor: "Doppeltes davon:", korrekt: euro, einheit: "€", max: 4 }
+      ],
+      erklaerung: "Die Hälfte von " + euroGlattFormat(euro) + " ist " + euroGlattFormat(haelfte) +
+        ". Das Doppelte davon ist wieder " + euroGlattFormat(euro) + "."
+    };
+  }
+
+  function baueGeldHalbierenAlltag() {
+    var vorlagen = [
+      { gesamt: 700, text: "Zwei gleiche Hefte kosten zusammen 7 €. Wie viel kostet ein Heft?" },
+      { gesamt: 500, text: "Zwei gleiche Stifte kosten zusammen 5 €. Wie viel kostet ein Stift?" },
+      { gesamt: 900, text: "Zwei gleiche Bälle kosten zusammen 9 €. Wie viel kostet ein Ball?" },
+      { gesamt: 640, text: "Zwei gleiche Getränke kosten zusammen 6,40 €. Wie viel kostet eines?" },
+      { gesamt: 350, text: "Zwei gleiche Brezeln kosten zusammen 3,50 €. Wie viel kostet eine Brezel?" }
+    ];
+    var v = waehle(vorlagen);
+    var erg = v.gesamt / 2;
+    return {
+      id: neueId("geld"), typ: "euro-eingabe", schluessel: "halb-all|" + v.gesamt,
+      badge: "Geld im Alltag",
+      frage: v.text,
+      zielCent: erg,
+      zweiNachkommastellen: false,
+      erklaerung: euroFormat(v.gesamt) + " : 2 = " + euroFormat(erg) + "."
+    };
+  }
+
+  /* Tag 5: Rückgeld im Alltag */
+  function baueGeldRueckgeld() {
+    var vorlagen = [
+      { schein: 20, preis: 12, text: "Emma kauft ein Buch um 12 €. Sie bezahlt mit 20 €. Wie viel bekommt sie zurück?" },
+      { schein: 20, preis: 14, text: "Emma kauft ein Puzzle um 14 €. Sie bezahlt mit 20 €. Wie viel bekommt sie zurück?" },
+      { schein: 50, preis: 32, text: "Papa kauft ein Spiel um 32 € und bezahlt mit einem 50-€-Schein. Wie viel Geld bekommt er zurück?" },
+      { schein: 10, preis: 6, text: "Emma kauft Buntstifte um 6 € und bezahlt mit 10 €. Wie viel Rückgeld bekommt sie?" },
+      { schein: 50, preis: 27, text: "Oma kauft einen Blumenstrauß um 27 € und bezahlt mit 50 €. Wie viel bekommt sie zurück?" }
+    ];
+    var v = waehle(vorlagen);
+    var erg = v.schein - v.preis;
+    return {
+      id: neueId("geld"), typ: "felder", schluessel: "rueck|" + v.schein + "|" + v.preis,
+      badge: "Geld im Alltag",
+      frage: v.text,
+      felder: [{ korrekt: erg, einheit: "€", max: 3 }],
+      erklaerung: v.schein + " € − " + v.preis + " € = " + erg + " €."
+    };
+  }
+
+  function baueGeld(anzahl, unterthemaId) {
+    var modus = unterthemaId || "gemischt";
+    var gens;
+    if (modus === "cent_zu_euro") {
+      gens = [baueCentZuEuroKlein, baueCentZuEuroZehner, baueCentZuEuroNull, baueCentZuEuroGross, baueCentZerlegenDenkaufgabe];
+    } else if (modus === "euro_zu_cent") {
+      gens = [baueEuroZuCentNull, baueEuroZuCentNormal, baueEuroZerlegen, baueEuroVerstaendnis];
+    } else if (modus === "verdoppeln") {
+      gens = [baueGeldVerdoppelnEuro, baueGeldVerdoppelnCent, baueGeldVerdoppelnAlltag];
+    } else if (modus === "halbieren") {
+      gens = [baueGeldHalbierenEuro, baueGeldHalbierenCent, baueGeldHalbierenProbe, baueGeldHalbierenAlltag];
+    } else {
+      gens = [
+        baueCentZuEuroKlein, baueCentZuEuroNull, baueEuroZuCentNull, baueEuroZerlegen,
+        baueGeldVerdoppelnEuro, baueGeldVerdoppelnCent, baueGeldHalbierenEuro, baueGeldHalbierenCent,
+        baueGeldRueckgeld, baueGeldHalbierenAlltag, baueGeldVerdoppelnAlltag
+      ];
+    }
+    return sammleEinzigartig(gens, anzahl || 8);
+  }
+
+  /* =====================================================================
      Öffentliche Schnittstelle
      ===================================================================== */
 
-  function erzeuge(themaId, welt) {
+  function erzeuge(themaId, welt, unterthemaId) {
     var info = THEMEN.find(function (t) { return t.id === themaId; });
     if (!info) { throw new Error("Unbekanntes Mathe-Thema: " + themaId); }
+    var aktivUnter = null;
+    if (Array.isArray(info.unterthemen) && info.unterthemen.length > 0) {
+      aktivUnter = info.unterthemen.find(function (u) { return u.id === unterthemaId; }) || info.unterthemen[0];
+    }
     var aufgaben;
     if (themaId === "groessen") { aufgaben = baueGroessen(info.anzahl, welt); }
+    else if (themaId === "geld") { aufgaben = baueGeld(info.anzahl, aktivUnter ? aktivUnter.id : "gemischt"); }
     else if (themaId === "stellenwert") { aufgaben = baueStellenwert(info.anzahl); }
     else if (themaId === "runden") { aufgaben = baueRunden(info.anzahl); }
     else if (themaId === "uhr") { aufgaben = baueUhr(info.anzahl); }
     else if (themaId === "geometrie") { aufgaben = baueGeometrie(info.anzahl); }
     else if (themaId === "mauern") { aufgaben = baueMauern(info.anzahl); }
     else { aufgaben = baueSchriftlich(info.anzahl); }
-    return { thema: info, aufgaben: aufgaben };
+    return {
+      thema: info,
+      unterthema: aktivUnter,
+      merksatz: aktivUnter ? aktivUnter.merksatz : null,
+      aufgaben: aufgaben
+    };
   }
 
   /* Prüft eine Uhrzeit-Eingabe gegen eine analoge 12h-Uhr (akzeptiert 3:25 und 15:25). */
@@ -753,6 +1150,9 @@
     uhrFormat: uhrFormat,
     uhrSpruch: uhrSpruch,
     uhrAntwortStimmt: uhrAntwortStimmt,
+    euroFormat: euroFormat,
+    parseEuroCent: parseEuroCent,
+    euroAntwortStimmt: euroAntwortStimmt,
     wuerfelSumme: wuerfelSumme
   };
 });

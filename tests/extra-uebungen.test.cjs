@@ -16,8 +16,8 @@ const JETZT = "2026-11-22T10:00:00Z";
    1. MATHE-THEMEN: mathematische Korrektheit über viele Runden
    ========================================================================= */
 
-test("MATHE-THEMEN: alle 7 Themen erzeugen gültige, eindeutige Aufgaben", () => {
-  assert.equal(MATHE_THEMEN.THEMEN.length, 7);
+test("MATHE-THEMEN: alle 8 Themen erzeugen gültige, eindeutige Aufgaben", () => {
+  assert.equal(MATHE_THEMEN.THEMEN.length, 8);
   for (const thema of MATHE_THEMEN.THEMEN) {
     for (let r = 0; r < 30; r++) {
       const paket = MATHE_THEMEN.erzeuge(thema.id, ["bluey", "gabby", "doozie"][r % 3]);
@@ -31,6 +31,8 @@ test("MATHE-THEMEN: alle 7 Themen erzeugen gültige, eindeutige Aufgaben", () =>
           for (const f of a.felder) {
             assert(Number.isInteger(f.korrekt) && f.korrekt >= 0, thema.id + ": ungültige Lösung");
           }
+        } else if (a.typ === "euro-eingabe") {
+          assert(Number.isInteger(a.zielCent) && a.zielCent > 0, thema.id + ": ungültiger Cent-Zielwert");
         } else if (a.typ === "auswahl") {
           assert(a.optionen.length >= 2);
           assert(a.richtig >= 0 && a.richtig < a.optionen.length);
@@ -74,6 +76,34 @@ test("MATHE-THEMEN: analoge Uhr akzeptiert 12h- und 24h-Format", () => {
   assert.equal(MATHE_THEMEN.uhrAntwortStimmt({ stunde: 15, minute: 25 }, { stunde: 3, minute: 25 }), true);
   assert.equal(MATHE_THEMEN.uhrAntwortStimmt({ stunde: 0, minute: 15 }, { stunde: 12, minute: 15 }), true);
   assert.equal(MATHE_THEMEN.uhrAntwortStimmt({ stunde: 4, minute: 25 }, { stunde: 3, minute: 25 }), false);
+});
+
+test("MATHE-THEMEN: Geld-Thema (Euro & Cent) prüft Komma/Nullen genau und alle 5 Unterthemen funktionieren", () => {
+  // Nullen-Fallen & Formatierung
+  assert.equal(MATHE_THEMEN.euroAntwortStimmt("0,08", 8, true), true);
+  assert.equal(MATHE_THEMEN.euroAntwortStimmt("0,8", 8, true), false, "0,8 sind 80 c, nicht 8 c");
+  assert.equal(MATHE_THEMEN.euroAntwortStimmt("0,80", 80, true), true);
+  assert.equal(MATHE_THEMEN.euroAntwortStimmt("0,8", 80, true), false, "zwei Nachkommastellen gefordert");
+  assert.equal(MATHE_THEMEN.euroAntwortStimmt("0,8", 80, false), true, "ohne strenge Vorgabe ist 0,8 = 80 c");
+  assert.equal(MATHE_THEMEN.euroAntwortStimmt("4,06 €", 406, true), true);
+  assert.equal(MATHE_THEMEN.euroAntwortStimmt("4,6", 406, false), false, "4,60 € != 4,06 €");
+  assert.equal(MATHE_THEMEN.euroAntwortStimmt("1.600", 160000, false), true);
+  assert.equal(MATHE_THEMEN.euroAntwortStimmt("5", 500, false), true);
+  assert.equal(MATHE_THEMEN.euroAntwortStimmt("5,00", 500, true), true);
+  assert.equal(MATHE_THEMEN.euroAntwortStimmt("abc", 100, false), false);
+
+  // Alle 5 Unterthemen erzeugen je 8 gültige, eindeutige Aufgaben + Merksatz
+  const unter = ["gemischt", "cent_zu_euro", "euro_zu_cent", "verdoppeln", "halbieren"];
+  for (const id of unter) {
+    for (let r = 0; r < 15; r++) {
+      const paket = MATHE_THEMEN.erzeuge("geld", "bluey", id);
+      assert.equal(paket.unterthema.id, id);
+      assert(typeof paket.merksatz === "string" && paket.merksatz.length > 10);
+      assert.equal(paket.aufgaben.length, 8);
+      const schluessel = paket.aufgaben.map(a => a.schluessel);
+      assert.equal(new Set(schluessel).size, 8, "doppelte Geld-Aufgabe in " + id);
+    }
+  }
 });
 
 /* =========================================================================
@@ -287,10 +317,10 @@ test("UI: alle 5 Deutsch-Übungen lassen sich vollständig durchspielen und korr
    3. UI-INTEGRATION: Mathe-Themen & Deutsch-Übungen im DOM
    ========================================================================= */
 
-test("UI: Mathe-Startseite zeigt alle 7 Mathe-Themen und bewertet ohne Bonussterne zu ändern", () => {
+test("UI: Mathe-Startseite zeigt alle 8 Mathe-Themen inkl. Geld-Unterthemen und bewertet ohne Bonussterne zu ändern", () => {
   const g = game({}, { now: JETZT });
   const kacheln = g.nodes.get("matheThemenListe").querySelectorAll(".themen-kachel");
-  assert.equal(kacheln.length, 7);
+  assert.equal(kacheln.length, 8);
 
   // Jedes Thema lässt sich öffnen und prüfen
   for (const thema of MATHE_THEMEN.THEMEN) {
@@ -305,6 +335,19 @@ test("UI: Mathe-Startseite zeigt alle 7 Mathe-Themen und bewertet ohne Bonusster
     assert.equal(inhalt.querySelector(".extra-ergebnis").hidden, false);
     assert.equal(inhalt.querySelector(".extra-neu").hidden, false);
   }
+
+  // Geld-Thema: Unterthemen-Reiter umschalten und Merksatz anzeigen
+  g.run("extraUebung.oeffneMatheThema('geld')");
+  const geldInhalt = g.nodes.get("matheThemaInhalt");
+  const reiter = geldInhalt.querySelectorAll(".extra-unterthema");
+  assert.equal(reiter.length, 5, "5 Unterthemen-Reiter im Geld-Thema");
+  assert(geldInhalt.querySelector(".extra-merksatz"), "Merksatz wird angezeigt");
+  reiter[1].emit("click"); // Cent -> Euro
+  const aktivReiter = geldInhalt.querySelectorAll(".extra-unterthema").filter(k => k.classList.contains("aktiv"));
+  assert.equal(aktivReiter.length, 1);
+  assert.equal(aktivReiter[0].dataset.unterthema, "cent_zu_euro");
+  assert(geldInhalt.querySelectorAll(".extra-euro").length >= 4, "Euro-Komma-Eingabefelder vorhanden");
+
   assert.equal(g.data().bonusGesamt, 0, "Extra-Übungen verändern keine Bonussterne");
   assert.equal(g.data().runden.length, 0, "Extra-Übungen verändern nicht die Quiz-Statistik");
 });

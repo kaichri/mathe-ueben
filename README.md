@@ -531,6 +531,17 @@ Der Desktop-Starter beachtet Tags nicht; er holt beim Start nur den Stand auf
 
 ## Versionshistorie
 
+### 1.3.6 — Neues 8. Mathe-Thema „💶 Geld: Euro & Cent“
+
+- **8. Mathe-Thema auf der Startseite:** `💶 Geld: Euro & Cent` (`mathe-themen.js`)
+  mit 5 direkt umschaltbaren Schwerpunkten (**Gemischt**, **Cent → Euro**,
+  **Euro → Cent & Zerlegen**, **Verdoppeln**, **Halbieren**) und passendem
+  Merksatz.
+- **Kommaschreibweise & Nullen-Training:** Eigene Euro-Komma-Eingabe (`0,08 €`,
+  `4,06 €`, `1.600 €`) mit Prüfung auf zwei Nachkommastellen bei Cent→Euro,
+  Zerlege-Feldern (`€ und c`), Halbiere/Verdopple-Gegenprobe sowie kurzen
+  Alltags- und Rückgeldaufgaben (247 Node-Tests grün).
+
 ### 1.3.5 — Alle 20 Geschichten-Bilder komplett
 
 - **8 fehlende Aquarell-Illustrationen ergänzt:** Auch die Geschichten 11, 12,
