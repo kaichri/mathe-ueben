@@ -1,11 +1,12 @@
 /* ------------------------------------------------------------------
    deutsch-uebungen.js
-   5 selbstständige Deutsch-Übungen für die 3. Klasse Volksschule:
+   6 selbstständige Deutsch-Übungen für die 3. Klasse Volksschule:
      1. rechtschreibung – Rechtschreib-Detektiv (Groß/Klein, ie/i, ck/tz, b/d/g, ä/äu)
      2. wortarten       – Namenwort (Nomen), Tunwort (Verb), Wiewort (Adjektiv)
-     3. satzbau         – Satzbau-Puzzle (Wortkarten richtig ordnen)
-     4. lesen           – Leseverständnis (kurze Welt-Geschichten + 3 Fragen)
-     5. worttraining    – Gegenteile, Einzahl/Mehrzahl, Wortfamilien & Vergangenheit
+     3. verben          – Verben & Perfekt (Gegenwart, haben/sein, Einzahl/Mehrzahl, Perfekt)
+     4. satzbau         – Satzbau-Puzzle (Wortkarten richtig ordnen)
+     5. lesen           – Leseverständnis (kurze Welt-Geschichten + 3 Fragen)
+     6. worttraining    – Gegenteile, Einzahl/Mehrzahl, Wortfamilien & Vergangenheit
    ------------------------------------------------------------------ */
 (function (umgebung, factory) {
   "use strict";
@@ -32,6 +33,19 @@
       titel: "Wortarten sortieren",
       kurz: "Namenwort (Nomen), Tunwort (Verb) und Wiewort (Adjektiv)",
       anzahl: 8
+    },
+    {
+      id: "verben",
+      symbol: "⏳",
+      titel: "Verben & Perfekt",
+      kurz: "Verbformen in der Gegenwart, haben oder sein und Sätze im Perfekt",
+      anzahl: 8,
+      unterthemen: [
+        { id: "gemischt", titel: "Gemischt", merksatz: "Achte auf die Person (Einzahl/Mehrzahl) und auf beide Wörter im Perfekt: Hilfsverb + Partizip!" },
+        { id: "verbformen", titel: "Verbformen (Gegenwart)", merksatz: "Bei „du“ steht oft -st am Ende (du gehst). Bei „er/sie/es“ steht oft -t am Ende (er geht, er sieht)." },
+        { id: "hilfsverb", titel: "Haben oder sein?", merksatz: "Tun/Bearbeiten → haben (hat gemalt). Bewegung/Ortswechsel → sein (ist gegangen). Achte auf Einzahl & Mehrzahl!" },
+        { id: "perfekt", titel: "Sätze ins Perfekt", merksatz: "Das Perfekt besteht aus zwei Wörtern: Hilfsverb (haben oder sein) + Partizip (z. B. hat gepflanzt, ist gegangen)." }
+      ]
     },
     {
       id: "satzbau",
@@ -495,6 +509,185 @@
     { kategorie: "Vergangenheit", frage: "Heute nimmt sie ihren Schirm mit. Gestern ___ sie ihren Schirm mit.", optionen: ["nehmte", "nimmte", "nahm"], richtig: 2, erklaerung: "Die Vergangenheit von „nehmen“ heißt „nahm“." }
   ];
 
+  /* ---------------- 6. Verben & Perfekt (60 Aufgaben: 20 Gegenwart, 22 Hilfsverb, 18 Perfekt) ---------------- */
+
+  var VERBEN_GEGENWART = [
+    { satz: "Du ___ (gehen) in die Schule.", optionen: ["gehe", "gehst", "geht"], richtig: 1, erklaerung: "Bei „du“ endet das Verb auf -st: du gehst." },
+    { satz: "Die Fahne ___ (wehen) im Wind.", optionen: ["wehe", "wehst", "weht"], richtig: 2, erklaerung: "Die Fahne (sie, Einzahl) → weht." },
+    { satz: "Ich ___ (drehen) den Schlüssel.", optionen: ["drehe", "drehst", "dreht"], richtig: 0, erklaerung: "Bei „ich“ endet das Verb auf -e: ich drehe." },
+    { satz: "Wann ___ (mähen) du die Wiese?", optionen: ["mähe", "mähst", "mäht"], richtig: 1, erklaerung: "Bei „du“ steht -st am Ende: mähst du." },
+    { satz: "Er ___ (sehen) einen Vogel.", optionen: ["seht", "sieht", "siehst"], richtig: 1, erklaerung: "Bei „sehen“ wechselt das e zu ie: er sieht." },
+    { satz: "Lena ___ (sehen) einen Schmetterling.", optionen: ["seht", "sieht", "sehen"], richtig: 1, erklaerung: "Lena (sie, Einzahl) → sie sieht." },
+    { satz: "Du ___ (drehen) das bunte Rad.", optionen: ["drehe", "drehst", "dreht"], richtig: 1, erklaerung: "Bei „du“ steht -st am Ende: du drehst." },
+    { satz: "Die Kinder ___ (gehen) nach draußen.", optionen: ["geht", "gehst", "gehen"], richtig: 2, erklaerung: "Die Kinder (Mehrzahl) → sie gehen." },
+    { satz: "Ich ___ (mähen) am Samstag den Rasen.", optionen: ["mähe", "mähst", "mäht"], richtig: 0, erklaerung: "Bei „ich“ endet das Verb auf -e: ich mähe." },
+    { satz: "Emma ___ (fahren) mit dem Fahrrad.", optionen: ["fahre", "fahrt", "fährt"], richtig: 2, erklaerung: "Bei „fahren“ wird aus a ein ä: Emma fährt." },
+    { satz: "Ihr ___ (spielen) heute im Garten.", optionen: ["spiele", "spielst", "spielt"], richtig: 2, erklaerung: "Bei „ihr“ endet das Verb auf -t: ihr spielt." },
+    { satz: "Wir ___ (lernen) für den Deutschtest.", optionen: ["lernt", "lernen", "lerne"], richtig: 1, erklaerung: "Bei „wir“ steht die Grundform: wir lernen." },
+    { satz: "Paul ___ (lesen) ein spannendes Buch.", optionen: ["lest", "liest", "lese"], richtig: 1, erklaerung: "Bei „lesen“ wechselt e zu ie: Paul liest." },
+    { satz: "Du ___ (laufen) sehr schnell über die Wiese.", optionen: ["laufst", "läufst", "läuft"], richtig: 1, erklaerung: "Bei „laufen“ wird a zu ä: du läufst." },
+    { satz: "Der Hund ___ (schlafen) auf seiner Decke.", optionen: ["schlaft", "schläft", "schläfst"], richtig: 1, erklaerung: "Bei „schlafen“ wird a zu ä: der Hund schläft." },
+    { satz: "Du ___ (helfen) Oma beim Backen.", optionen: ["helfst", "hilft", "hilfst"], richtig: 2, erklaerung: "Bei „helfen“ wechselt e zu i: du hilfst." },
+    { satz: "Ihr ___ (klettern) auf das Klettergerüst.", optionen: ["klettere", "klettert", "klettern"], richtig: 1, erklaerung: "Bei „ihr“ endet das Verb auf -t: ihr klettert." },
+    { satz: "Die Lehrerin ___ (unterrichten) die 3. Klasse.", optionen: ["unterrichte", "unterrichtet", "unterrichten"], richtig: 1, erklaerung: "Die Lehrerin (Einzahl) → sie unterrichtet." },
+    { satz: "Wir ___ (pflanzen) bunte Blumen im Beet.", optionen: ["pflanzt", "pflanze", "pflanzen"], richtig: 2, erklaerung: "Bei „wir“ bleibt die Grundform: wir pflanzen." },
+    { satz: "Du ___ (werfen) den roten Ball weit.", optionen: ["werfst", "wirfst", "wirft"], richtig: 1, erklaerung: "Bei „werfen“ wechselt e zu i: du wirfst." }
+  ];
+
+  var VERBEN_HILFSVERB = [
+    { badge: "Haben oder sein?", satz: "Ich ___ ein Bild gemalt.", optionen: ["habe", "bin", "hast", "bist"], richtig: 0, erklaerung: "Malen ist ein Tun/Bearbeiten → ich habe gemalt." },
+    { badge: "Haben oder sein?", satz: "Wir ___ in den Park gegangen.", optionen: ["haben", "sind", "hat", "ist"], richtig: 1, erklaerung: "Gehen ist eine Bewegung von Ort zu Ort (wir, Mehrzahl) → wir sind gegangen." },
+    { badge: "Haben oder sein?", satz: "Der Gärtner ___ Blumen gepflanzt.", optionen: ["hat", "ist", "haben", "sind"], richtig: 0, erklaerung: "Pflanzen ist ein Bearbeiten (Einzahl) → der Gärtner hat gepflanzt." },
+    { badge: "Haben oder sein?", satz: "Die Kinder ___ auf den Baum geklettert.", optionen: ["haben", "sind", "hat", "ist"], richtig: 1, erklaerung: "Klettern ist eine Bewegung (Mehrzahl) → die Kinder sind geklettert." },
+    { badge: "Haben oder sein?", satz: "Du ___ deine Hausübung gemacht.", optionen: ["hast", "bist", "habe", "bin"], richtig: 0, erklaerung: "Machen braucht „haben“ (du) → du hast gemacht." },
+    { badge: "Einzahl / Mehrzahl", satz: "Die Maler ___ auf die Leiter gestiegen.", optionen: ["haben", "sind", "hat", "ist"], richtig: 1, erklaerung: "Steigen ist eine Bewegung und „die Maler“ ist Mehrzahl → sind gestiegen." },
+    { badge: "Einzahl / Mehrzahl", satz: "Der Landwirt ___ das Korn geerntet.", optionen: ["hat", "ist", "haben", "sind"], richtig: 0, erklaerung: "Ernten braucht „haben“ und „der Landwirt“ ist Einzahl → hat geerntet." },
+    { badge: "Haben oder sein?", satz: "Ich ___ mit dem Rad gefahren.", optionen: ["habe", "bin", "hat", "ist"], richtig: 1, erklaerung: "Fahren ist eine Bewegung → ich bin gefahren." },
+    { badge: "Einzahl / Mehrzahl", satz: "Die Architektin ___ ein neues Haus geplant.", optionen: ["hat", "ist", "haben", "sind"], richtig: 0, erklaerung: "Planen braucht „haben“ (Einzahl) → hat geplant." },
+    { badge: "Haben oder sein?", satz: "Er ___ ins Hallenbad gegangen.", optionen: ["hat", "ist", "haben", "sind"], richtig: 1, erklaerung: "Gehen ist ein Ortswechsel (er) → er ist gegangen." },
+    { badge: "Einzahl / Mehrzahl", satz: "Der Dachdecker ___ auf das Dach geklettert.", optionen: ["hat", "ist", "haben", "sind"], richtig: 1, erklaerung: "Eine Person (der Dachdecker) + Bewegung → ist geklettert." },
+    { badge: "Einzahl / Mehrzahl", satz: "Die Dachdecker ___ auf das Dach geklettert.", optionen: ["hat", "ist", "haben", "sind"], richtig: 3, erklaerung: "Mehrere Personen (die Dachdecker) + Bewegung → sind geklettert." },
+    { badge: "Haben oder sein?", satz: "Du ___ ein spannendes Buch gelesen.", optionen: ["hast", "bist", "hat", "ist"], richtig: 0, erklaerung: "Lesen braucht „haben“ (du) → du hast gelesen." },
+    { badge: "Einzahl / Mehrzahl", satz: "Wir ___ nach Hause gegangen.", optionen: ["haben", "sind", "hat", "ist"], richtig: 1, erklaerung: "Gehen ist eine Bewegung (wir) → wir sind gegangen." },
+    { badge: "Haben oder sein?", satz: "Die Köchin ___ eine warme Suppe gekocht.", optionen: ["hat", "ist", "haben", "sind"], richtig: 0, erklaerung: "Kochen ist ein Tun/Bearbeiten (Einzahl) → hat gekocht." },
+    { badge: "Haben oder sein?", satz: "Er ___ mit dem Zug nach Wien gefahren.", optionen: ["hat", "ist", "haben", "sind"], richtig: 1, erklaerung: "Fahren ist eine Bewegung (er) → er ist gefahren." },
+    { badge: "Haben oder sein?", satz: "Die Lehrerin ___ viele Kinder unterrichtet.", optionen: ["hat", "ist", "haben", "sind"], richtig: 0, erklaerung: "Unterrichten braucht „haben“ (Einzahl) → hat unterrichtet." },
+    { badge: "Einzahl / Mehrzahl", satz: "Die Kinder ___ nach Hause gegangen.", optionen: ["haben", "sind", "hat", "ist"], richtig: 1, erklaerung: "Mehrere Kinder + Bewegung → sind gegangen." },
+    { badge: "Einzahl / Mehrzahl", satz: "Das Mädchen ___ ein buntes Bild gemalt.", optionen: ["hat", "ist", "haben", "sind"], richtig: 0, erklaerung: "Eine Person (das Mädchen) + malen → hat gemalt." },
+    { badge: "Einzahl / Mehrzahl", satz: "Die Vögel ___ hoch in den Himmel geflogen.", optionen: ["haben", "sind", "hat", "ist"], richtig: 1, erklaerung: "Fliegen ist eine Bewegung (Mehrzahl) → sind geflogen." },
+    { badge: "Haben oder sein?", satz: "Du ___ ganz mutig ins Wasser gesprungen.", optionen: ["hast", "bist", "habe", "bin"], richtig: 1, erklaerung: "Springen ist eine Bewegung (du) → du bist gesprungen." },
+    { badge: "Einzahl / Mehrzahl", satz: "Wir ___ gemeinsam einen Kuchen gebacken.", optionen: ["haben", "sind", "hat", "ist"], richtig: 0, erklaerung: "Backen ist ein Bearbeiten (wir) → wir haben gebacken." }
+  ];
+
+  var VERBEN_PERFEKT = [
+    {
+      gegenwart: "Der Gärtner pflanzt viele Blumen.",
+      vor: "Der Gärtner", mitte: "viele Blumen", nach: ".",
+      hilfsOptionen: ["hat", "ist", "haben"], hilfsRichtig: 0,
+      partizipOptionen: ["gepflanzt", "gepflanzen", "pflanzte"], partizipRichtig: 0,
+      loesung: "Der Gärtner hat viele Blumen gepflanzt."
+    },
+    {
+      gegenwart: "Ich gehe in den Wald.",
+      vor: "Ich", mitte: "in den Wald", nach: ".",
+      hilfsOptionen: ["habe", "bin", "bist"], hilfsRichtig: 1,
+      partizipOptionen: ["gegeht", "gegangen", "ging"], partizipRichtig: 1,
+      loesung: "Ich bin in den Wald gegangen."
+    },
+    {
+      gegenwart: "Die Kranführerin steigt auf den Kran.",
+      vor: "Die Kranführerin", mitte: "auf den Kran", nach: ".",
+      hilfsOptionen: ["hat", "ist", "sind"], hilfsRichtig: 1,
+      partizipOptionen: ["gesteigt", "gestiegen", "stiegen"], partizipRichtig: 1,
+      loesung: "Die Kranführerin ist auf den Kran gestiegen."
+    },
+    {
+      gegenwart: "Die Lehrerin unterrichtet viele Kinder.",
+      vor: "Die Lehrerin", mitte: "viele Kinder", nach: ".",
+      hilfsOptionen: ["hat", "ist", "haben"], hilfsRichtig: 0,
+      partizipOptionen: ["geunterrichtet", "unterrichtet", "unterrichten"], partizipRichtig: 1,
+      loesung: "Die Lehrerin hat viele Kinder unterrichtet."
+    },
+    {
+      gegenwart: "Der Landwirt erntet das Korn.",
+      vor: "Der Landwirt", mitte: "das Korn", nach: ".",
+      hilfsOptionen: ["hat", "ist", "sind"], hilfsRichtig: 0,
+      partizipOptionen: ["geerntet", "geernten", "erntete"], partizipRichtig: 0,
+      loesung: "Der Landwirt hat das Korn geerntet."
+    },
+    {
+      gegenwart: "Emma fährt mit dem Rad.",
+      vor: "Emma", mitte: "mit dem Rad", nach: ".",
+      hilfsOptionen: ["hat", "ist", "sind"], hilfsRichtig: 1,
+      partizipOptionen: ["gefahrt", "gefahren", "fuhr"], partizipRichtig: 1,
+      loesung: "Emma ist mit dem Rad gefahren."
+    },
+    {
+      gegenwart: "Die Kinder spielen im Garten.",
+      vor: "Die Kinder", mitte: "im Garten", nach: ".",
+      hilfsOptionen: ["haben", "sind", "hat"], hilfsRichtig: 0,
+      partizipOptionen: ["gespielt", "gespielen", "spielten"], partizipRichtig: 0,
+      loesung: "Die Kinder haben im Garten gespielt."
+    },
+    {
+      gegenwart: "Ich steige auf den Hügel.",
+      vor: "Ich", mitte: "auf den Hügel", nach: ".",
+      hilfsOptionen: ["habe", "bin", "ist"], hilfsRichtig: 1,
+      partizipOptionen: ["gesteigt", "gestiegen", "steigte"], partizipRichtig: 1,
+      loesung: "Ich bin auf den Hügel gestiegen."
+    },
+    {
+      gegenwart: "Die Lehrerin plant ein Spiel.",
+      vor: "Die Lehrerin", mitte: "ein Spiel", nach: ".",
+      hilfsOptionen: ["hat", "ist", "haben"], hilfsRichtig: 0,
+      partizipOptionen: ["geplant", "geplanen", "plante"], partizipRichtig: 0,
+      loesung: "Die Lehrerin hat ein Spiel geplant."
+    },
+    {
+      gegenwart: "Der Gärtner pflanzt Rosen.",
+      vor: "Der Gärtner", mitte: "Rosen", nach: ".",
+      hilfsOptionen: ["hat", "ist", "sind"], hilfsRichtig: 0,
+      partizipOptionen: ["gepflanzt", "gepflanzen", "pflanzt"], partizipRichtig: 0,
+      loesung: "Der Gärtner hat Rosen gepflanzt."
+    },
+    {
+      gegenwart: "Die Maler steigen auf das Dach.",
+      vor: "Die Maler", mitte: "auf das Dach", nach: ".",
+      hilfsOptionen: ["haben", "ist", "sind"], hilfsRichtig: 2,
+      partizipOptionen: ["gesteigt", "gestiegen", "steigen"], partizipRichtig: 1,
+      loesung: "Die Maler sind auf das Dach gestiegen."
+    },
+    {
+      gegenwart: "Oma backt einen Apfelkuchen.",
+      vor: "Oma", mitte: "einen Apfelkuchen", nach: ".",
+      hilfsOptionen: ["hat", "ist", "haben"], hilfsRichtig: 0,
+      partizipOptionen: ["gebackt", "gebacken", "backte"], partizipRichtig: 1,
+      loesung: "Oma hat einen Apfelkuchen gebacken."
+    },
+    {
+      gegenwart: "Du liest eine lustige Geschichte.",
+      vor: "Du", mitte: "eine lustige Geschichte", nach: ".",
+      hilfsOptionen: ["hast", "bist", "hat"], hilfsRichtig: 0,
+      partizipOptionen: ["gelest", "gelesen", "las"], partizipRichtig: 1,
+      loesung: "Du hast eine lustige Geschichte gelesen."
+    },
+    {
+      gegenwart: "Wir klettern auf das Klettergerüst.",
+      vor: "Wir", mitte: "auf das Klettergerüst", nach: ".",
+      hilfsOptionen: ["haben", "sind", "ist"], hilfsRichtig: 1,
+      partizipOptionen: ["geklettert", "geklettern", "kletterten"], partizipRichtig: 0,
+      loesung: "Wir sind auf das Klettergerüst geklettert."
+    },
+    {
+      gegenwart: "Der Hund rennt über die Wiese.",
+      vor: "Der Hund", mitte: "über die Wiese", nach: ".",
+      hilfsOptionen: ["hat", "ist", "sind"], hilfsRichtig: 1,
+      partizipOptionen: ["gerennt", "gerannt", "rannte"], partizipRichtig: 1,
+      loesung: "Der Hund ist über die Wiese gerannt."
+    },
+    {
+      gegenwart: "Mila malt ein buntes Familienbild.",
+      vor: "Mila", mitte: "ein buntes Familienbild", nach: ".",
+      hilfsOptionen: ["hat", "ist", "habe"], hilfsRichtig: 0,
+      partizipOptionen: ["gemalt", "gemalen", "malte"], partizipRichtig: 0,
+      loesung: "Mila hat ein buntes Familienbild gemalt."
+    },
+    {
+      gegenwart: "Die Kinder lernen für die Schule.",
+      vor: "Die Kinder", mitte: "für die Schule", nach: ".",
+      hilfsOptionen: ["haben", "sind", "hat"], hilfsRichtig: 0,
+      partizipOptionen: ["gelernt", "gelernen", "lernten"], partizipRichtig: 0,
+      loesung: "Die Kinder haben für die Schule gelernt."
+    },
+    {
+      gegenwart: "Du schwimmst im blauen See.",
+      vor: "Du", mitte: "im blauen See", nach: ".",
+      hilfsOptionen: ["hast", "bist", "ist"], hilfsRichtig: 1,
+      partizipOptionen: ["geschwimmt", "geschwommen", "schwamm"], partizipRichtig: 1,
+      loesung: "Du bist im blauen See geschwommen."
+    }
+  ];
+
   /* ---------------- Runden erzeugen (mit Sitzungs-Merkzettel gegen direkte Wiederholung) ---------------- */
 
   var zaehler = 0;
@@ -521,9 +714,74 @@
     return auswahl;
   }
 
-  function erzeuge(themaId, welt, letzteLeseId) {
+  function mapVerbGegenwart(a) {
+    return {
+      id: neueId("vg"), typ: "auswahl",
+      badge: "Verbform (Gegenwart)",
+      frage: a.satz,
+      optionen: a.optionen.slice(),
+      richtig: a.richtig,
+      erklaerung: a.erklaerung
+    };
+  }
+
+  function mapVerbHilfsverb(a) {
+    return {
+      id: neueId("vh"), typ: "auswahl",
+      badge: a.badge,
+      frage: a.satz,
+      optionen: a.optionen.slice(),
+      richtig: a.richtig,
+      erklaerung: a.erklaerung
+    };
+  }
+
+  function mapVerbPerfekt(a) {
+    return {
+      id: neueId("vp"), typ: "perfekt",
+      badge: "Perfekt bilden",
+      gegenwart: a.gegenwart,
+      vor: a.vor,
+      mitte: a.mitte,
+      nach: a.nach,
+      hilfsOptionen: a.hilfsOptionen.slice(),
+      hilfsRichtig: a.hilfsRichtig,
+      partizipOptionen: a.partizipOptionen.slice(),
+      partizipRichtig: a.partizipRichtig,
+      erklaerung: "Richtig im Perfekt: „" + a.loesung + "“"
+    };
+  }
+
+  function erzeuge(themaId, welt, letzteLeseId, unterthemaId) {
     var info = THEMEN.find(function (t) { return t.id === themaId; });
     if (!info) { throw new Error("Unbekannte Deutsch-Übung: " + themaId); }
+
+    if (themaId === "verben") {
+      var aktivUnter = info.unterthemen.find(function (u) { return u.id === unterthemaId; }) || info.unterthemen[0];
+      var vAufgaben;
+      if (aktivUnter.id === "verbformen") {
+        vAufgaben = waehleOhneWiederholung("verben-vg", VERBEN_GEGENWART, info.anzahl, function (a) { return a.satz; })
+          .map(mapVerbGegenwart);
+      } else if (aktivUnter.id === "hilfsverb") {
+        vAufgaben = waehleOhneWiederholung("verben-vh", VERBEN_HILFSVERB, info.anzahl, function (a) { return a.satz; })
+          .map(mapVerbHilfsverb);
+      } else if (aktivUnter.id === "perfekt") {
+        vAufgaben = waehleOhneWiederholung("verben-vp", VERBEN_PERFEKT, info.anzahl, function (a) { return a.gegenwart; })
+          .map(mapVerbPerfekt);
+      } else {
+        // Gemischt: 2 Verbformen + 3 Haben/Sein (inkl. Einzahl/Mehrzahl) + 3 Sätze ins Perfekt = 8 Aufgaben
+        var g2 = waehleOhneWiederholung("verben-vg", VERBEN_GEGENWART, 2, function (a) { return a.satz; }).map(mapVerbGegenwart);
+        var h3 = waehleOhneWiederholung("verben-vh", VERBEN_HILFSVERB, 3, function (a) { return a.satz; }).map(mapVerbHilfsverb);
+        var p3 = waehleOhneWiederholung("verben-vp", VERBEN_PERFEKT, 3, function (a) { return a.gegenwart; }).map(mapVerbPerfekt);
+        vAufgaben = g2.concat(h3, p3);
+      }
+      return {
+        thema: info,
+        unterthema: aktivUnter,
+        merksatz: aktivUnter.merksatz,
+        aufgaben: vAufgaben
+      };
+    }
 
     if (themaId === "rechtschreibung") {
       var rAuswahl = waehleOhneWiederholung(themaId, RECHTSCHREIBUNG, info.anzahl, function (a) { return a.satz; })
@@ -619,6 +877,9 @@
     SATZBAU: SATZBAU,
     LESETEXTE: LESETEXTE,
     WORTTRAINING: WORTTRAINING,
+    VERBEN_GEGENWART: VERBEN_GEGENWART,
+    VERBEN_HILFSVERB: VERBEN_HILFSVERB,
+    VERBEN_PERFEKT: VERBEN_PERFEKT,
     erzeuge: erzeuge
   };
 });

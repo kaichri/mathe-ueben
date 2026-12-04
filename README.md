@@ -531,6 +531,16 @@ Der Desktop-Starter beachtet Tags nicht; er holt beim Start nur den Stand auf
 
 ## Versionshistorie
 
+### 1.3.7 — Neues Deutsch-Thema „⏳ Verben & Perfekt“
+
+- **Neues 7. Deutsch-Thema auf der Startseite:** `⏳ Verben & Perfekt`
+  (`deutsch-uebungen.js`) mit 60 neuen Aufgaben und 4 direkt umschaltbaren
+  Schwerpunkten (**Gemischt**, **Verbformen (Gegenwart)**, **Haben oder sein?**,
+  **Sätze ins Perfekt**) inkl. Merksatz und Wiederholungsschutz.
+- **Interaktive Perfekt-Klammer:** Bei „Sätze ins Perfekt“ werden Hilfsverb
+  (`haben`/`sein`) und Partizip per Klick gewählt und live in den Satz
+  eingesetzt (247 Node-Tests grün).
+
 ### 1.3.6 — Neues 8. Mathe-Thema „💶 Geld: Euro & Cent“
 
 - **8. Mathe-Thema auf der Startseite:** `💶 Geld: Euro & Cent` (`mathe-themen.js`)

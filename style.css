@@ -2454,6 +2454,42 @@ main {
 }
 .extra-euro { width: 124px; text-align: center; }
 
+.extra-perfekt-vorschau {
+  margin: 2px 0 8px;
+  padding: 10px 14px;
+  background: #fffdf6;
+  border: 2px dashed var(--akzent);
+  border-radius: 12px;
+  font-size: 20px;
+  line-height: 1.5;
+}
+.extra-perfekt-luecke {
+  display: inline-block;
+  min-width: 56px;
+  text-align: center;
+  padding: 1px 10px;
+  border-radius: 8px;
+  background: var(--akzent-hell);
+  color: var(--akzent-dunkel);
+  font-weight: 800;
+}
+.extra-perfekt-luecke.gefuellt { background: var(--akzent); color: #ffffff; }
+.extra-perfekt-luecke.richtig { background: var(--gut-hell); color: var(--gut); }
+.extra-perfekt-luecke.falsch { background: var(--schlecht-hell); color: var(--schlecht); }
+.extra-perfekt-reihe {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  margin-top: 6px;
+}
+.extra-perfekt-label {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-mild);
+  min-width: 104px;
+}
+
 .extra-aktionen {
   margin-top: 12px;
 }

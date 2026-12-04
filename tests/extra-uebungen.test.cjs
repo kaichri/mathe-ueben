@@ -110,8 +110,8 @@ test("MATHE-THEMEN: Geld-Thema (Euro & Cent) prüft Komma/Nullen genau und alle 
    2. DEUTSCH-ÜBUNGEN: Datenintegrität & Erzeugung
    ========================================================================= */
 
-test("DEUTSCH-ÜBUNGEN: alle 5 Themen und 245 Datenbestände sind widerspruchsfrei und duplikatfrei", () => {
-  assert.equal(DEUTSCH_UEBUNGEN.THEMEN.length, 5);
+test("DEUTSCH-ÜBUNGEN: alle 6 Themen und 305 Datenbestände sind widerspruchsfrei und duplikatfrei", () => {
+  assert.equal(DEUTSCH_UEBUNGEN.THEMEN.length, 6);
   assert.deepEqual(DEUTSCH_UEBUNGEN.WORTARTEN_LABELS, [
     "Namenwort (Nomen)", "Tunwort (Verb)", "Wiewort (Adjektiv)"
   ]);
@@ -194,6 +194,40 @@ test("DEUTSCH-ÜBUNGEN: alle 5 Themen und 245 Datenbestände sind widerspruchsfr
     wtKat[wt.kategorie] = (wtKat[wt.kategorie] || 0) + 1;
   }
   assert.deepEqual(wtKat, { Gegenteil: 15, Mehrzahl: 15, Wortfamilie: 15, Vergangenheit: 15 });
+
+  // 6. Verben & Perfekt (20 Gegenwart + 22 Hilfsverb + 18 Perfekt = 60 eindeutige Aufgaben)
+  assert.equal(DEUTSCH_UEBUNGEN.VERBEN_GEGENWART.length, 20);
+  const vgSaetze = new Set();
+  for (const v of DEUTSCH_UEBUNGEN.VERBEN_GEGENWART) {
+    assert(v.satz.includes("___"), "Lücke fehlt: " + v.satz);
+    assert(!vgSaetze.has(v.satz), "Doppelte Gegenwart-Aufgabe: " + v.satz);
+    vgSaetze.add(v.satz);
+    assert.equal(v.optionen.length, 3);
+    assert(v.richtig >= 0 && v.richtig < 3);
+  }
+  assert.equal(DEUTSCH_UEBUNGEN.VERBEN_HILFSVERB.length, 22);
+  const vhSaetze = new Set();
+  for (const h of DEUTSCH_UEBUNGEN.VERBEN_HILFSVERB) {
+    assert(h.satz.includes("___"), "Lücke fehlt: " + h.satz);
+    assert(!vhSaetze.has(h.satz), "Doppelte Hilfsverb-Aufgabe: " + h.satz);
+    vhSaetze.add(h.satz);
+    assert(h.optionen.length >= 2);
+    assert(h.richtig >= 0 && h.richtig < h.optionen.length);
+  }
+  assert.equal(DEUTSCH_UEBUNGEN.VERBEN_PERFEKT.length, 18);
+  const vpSaetze = new Set();
+  for (const p of DEUTSCH_UEBUNGEN.VERBEN_PERFEKT) {
+    assert(!vpSaetze.has(p.gegenwart), "Doppelter Perfekt-Satz: " + p.gegenwart);
+    vpSaetze.add(p.gegenwart);
+    const gebaut = p.vor + " " + p.hilfsOptionen[p.hilfsRichtig] + " " + p.mitte + " " + p.partizipOptionen[p.partizipRichtig] + p.nach;
+    assert.equal(gebaut, p.loesung, "Perfekt-Lösung stimmt nicht mit Bausteinen überein: " + p.loesung);
+  }
+  for (const unter of ["gemischt", "verbformen", "hilfsverb", "perfekt"]) {
+    const paket = DEUTSCH_UEBUNGEN.erzeuge("verben", "hunde", null, unter);
+    assert.equal(paket.unterthema.id, unter);
+    assert.equal(paket.aufgaben.length, 8);
+    assert(typeof paket.merksatz === "string" && paket.merksatz.length > 10);
+  }
 });
 
 test("DEUTSCH-ÜBUNGEN: aufeinanderfolgende Runden vermeiden direkte Wiederholungen und mischen Satzbau", () => {
@@ -308,6 +342,24 @@ test("UI: alle 5 Deutsch-Übungen lassen sich vollständig durchspielen und korr
     assert(!ersteFragen.has(f), "Neue Wort-Training-Runde wiederholte sofort Frage: " + f);
   }
 
+  // 6. Verben & Perfekt: Unterthemen-Reiter umschalten und Perfekt-Klammer lösen
+  g.run("sprech.oeffneDeutschUebung('verben', 'perfekt')");
+  const vReiter = inhalt.querySelectorAll(".extra-unterthema");
+  assert.equal(vReiter.length, 4, "4 Schwerpunkte bei Verben & Perfekt");
+  assert(inhalt.querySelector(".extra-merksatz"), "Merksatz vorhanden");
+  const vpKarten = inhalt.querySelectorAll(".extra-aufgabe");
+  assert.equal(vpKarten.length, 8);
+  for (const karte of vpKarten) {
+    const frage = karte.querySelector(".extra-frage").textContent;
+    const eintrag = DEUTSCH_UEBUNGEN.VERBEN_PERFEKT.find(e => frage.includes(e.gegenwart));
+    assert(eintrag, "Perfekt-Eintrag nicht gefunden: " + frage);
+    const reihen = karte.querySelectorAll(".extra-perfekt-reihe");
+    reihen[0].querySelectorAll(".extra-option")[eintrag.hilfsRichtig].emit("click");
+    reihen[1].querySelectorAll(".extra-option")[eintrag.partizipRichtig].emit("click");
+  }
+  inhalt.querySelector(".extra-pruefen").emit("click");
+  assert.match(inhalt.querySelector(".extra-ergebnis").textContent, /8 von 8 richtig!.*Alles richtig/);
+
   // Deutsch-Übungen lassen Bonussterne und Quiz-Statistik unberührt
   assert.equal(g.data().bonusGesamt, 0);
   assert.equal(g.data().runden.length, 0);
@@ -352,11 +404,11 @@ test("UI: Mathe-Startseite zeigt alle 8 Mathe-Themen inkl. Geld-Unterthemen und 
   assert.equal(g.data().runden.length, 0, "Extra-Übungen verändern nicht die Quiz-Statistik");
 });
 
-test("UI: Deutsch-Übersicht zeigt alle 6 Deutsch-Übungen inkl. Sprechtraining, Satzbau-Puzzle & Wortarten", () => {
+test("UI: Deutsch-Übersicht zeigt alle 7 Deutsch-Übungen inkl. Sprechtraining, Verben & Perfekt, Satzbau-Puzzle & Wortarten", () => {
   const g = game({}, { now: JETZT });
   g.nodes.get("deutschUmschalter").emit("click");
   const kacheln = g.nodes.get("sprechInhalt").querySelectorAll(".themen-kachel");
-  assert.equal(kacheln.length, 6);
+  assert.equal(kacheln.length, 7);
   assert.equal(kacheln[0].dataset.deutschThema, "sprechtraining");
 
   // Wortarten öffnen und eine Option wählen
@@ -378,9 +430,9 @@ test("UI: Deutsch-Übersicht zeigt alle 6 Deutsch-Übungen inkl. Sprechtraining,
   inhalt.querySelector(".extra-pruefen").emit("click");
   assert.equal(inhalt.querySelector(".extra-ergebnis").hidden, false);
 
-  // Startseite-Knopf führt zurück zur Deutsch-Übersicht mit allen 6 Themen
+  // Startseite-Knopf führt zurück zur Deutsch-Übersicht mit allen 7 Themen
   g.nodes.get("abbruchKnopf").emit("click");
-  assert.equal(g.nodes.get("sprechInhalt").querySelectorAll(".themen-kachel").length, 6);
+  assert.equal(g.nodes.get("sprechInhalt").querySelectorAll(".themen-kachel").length, 7);
 });
 
 test("UI: Rechendreieck zeichnet echtes SVG-Dreieck mit 3 Innen- und 3 Außenfeldern", () => {

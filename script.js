@@ -11,7 +11,7 @@
 const SPIELERIN = "Emma";
 
 /* Programmversion für den Reiter „Version" in den Einstellungen; Historie im README. */
-const APP_VERSION = "1.3.6";
+const APP_VERSION = "1.3.7";
 const VERSION_STAND = "4. Dezember 2026";
 
 const EINSTELLUNGEN = {
@@ -5199,6 +5199,74 @@ const extraUebung = (function () {
           inp.disabled = true;
           return { ok: ok, karte: karte, kontrolle: kontrolle, aufgabe: aufgabe };
         });
+      } else if (aufgabe.typ === "perfekt") {
+        let hilfsWahl = null;
+        let partizipWahl = null;
+        karte.appendChild(element("p", "extra-frage",
+          "Setze in die Vergangenheit (Perfekt): „" + aufgabe.gegenwart + "“"));
+
+        const vorschau = element("p", "extra-perfekt-vorschau");
+        const slot1 = element("span", "extra-perfekt-luecke", "___");
+        const slot2 = element("span", "extra-perfekt-luecke", "___");
+        vorschau.appendChild(document.createTextNode(aufgabe.vor + " "));
+        vorschau.appendChild(slot1);
+        vorschau.appendChild(document.createTextNode(" " + aufgabe.mitte + " "));
+        vorschau.appendChild(slot2);
+        vorschau.appendChild(document.createTextNode(aufgabe.nach));
+        karte.appendChild(vorschau);
+
+        function baueWahlReihe(titel, optionen, setWahl) {
+          const zeile = element("div", "extra-perfekt-reihe");
+          zeile.appendChild(element("span", "extra-perfekt-label", titel));
+          const gruppe = element("div", "extra-optionen");
+          const knoepfe = optionen.map(function (optText, optIdx) {
+            const k = element("button", "extra-option", optText);
+            k.type = "button";
+            k.setAttribute("aria-pressed", "false");
+            k.addEventListener("click", function () {
+              if (geprueft) { return; }
+              setWahl(optIdx, optText);
+              knoepfe.forEach(function (anderer, j) {
+                anderer.classList.toggle("aktiv", j === optIdx);
+                anderer.setAttribute("aria-pressed", String(j === optIdx));
+              });
+            });
+            gruppe.appendChild(k);
+            return k;
+          });
+          zeile.appendChild(gruppe);
+          karte.appendChild(zeile);
+          return knoepfe;
+        }
+
+        const hilfsKnoepfe = baueWahlReihe("1. Hilfsverb:", aufgabe.hilfsOptionen, function (idx, text) {
+          hilfsWahl = idx;
+          slot1.textContent = text;
+          slot1.classList.add("gefuellt");
+        });
+        const partizipKnoepfe = baueWahlReihe("2. Partizip:", aufgabe.partizipOptionen, function (idx, text) {
+          partizipWahl = idx;
+          slot2.textContent = text;
+          slot2.classList.add("gefuellt");
+        });
+
+        pruefer.push(function () {
+          const ok1 = hilfsWahl === aufgabe.hilfsRichtig;
+          const ok2 = partizipWahl === aufgabe.partizipRichtig;
+          hilfsKnoepfe.forEach(function (k, j) {
+            k.disabled = true;
+            if (j === aufgabe.hilfsRichtig) { k.classList.add("opt-richtig"); }
+            else if (j === hilfsWahl) { k.classList.add("opt-falsch"); }
+          });
+          partizipKnoepfe.forEach(function (k, j) {
+            k.disabled = true;
+            if (j === aufgabe.partizipRichtig) { k.classList.add("opt-richtig"); }
+            else if (j === partizipWahl) { k.classList.add("opt-falsch"); }
+          });
+          slot1.classList.add(ok1 ? "richtig" : "falsch");
+          slot2.classList.add(ok2 ? "richtig" : "falsch");
+          return { ok: ok1 && ok2, karte: karte, kontrolle: kontrolle, aufgabe: aufgabe };
+        });
       } else if (aufgabe.typ === "auswahl" || aufgabe.typ === "wortart") {
         let gewaehlt = null;
         const gruppe = element("div", "extra-optionen");
@@ -5598,6 +5666,7 @@ const sprech = (function () {
   const SCHRITTE = ["Zuhören", "Verstehen", "Satz bilden", "Erzählen"];
   let einheit = null;        // geöffnete Geschichte oder null (Übersicht)
   let deutschUebungId = null; // geöffnete selbstständige Deutsch-Übung oder null
+  let deutschUnterthemaId = null; // gewählter Schwerpunkt (z. B. bei Verben & Perfekt)
   let letzteLeseId = null;
   let frageSetNummer = 1;    // welcher der vier Fragensätze gerade dran ist
   let schritt = 0;
@@ -5629,12 +5698,14 @@ const sprech = (function () {
     sprechAudio.stoppe();
     einheit = null;
     deutschUebungId = null;
+    deutschUnterthemaId = null;
     oeffnen();
   }
-  function oeffneDeutschUebung(themaId) {
+  function oeffneDeutschUebung(themaId, unterthemaId) {
     sprechAudio.stoppe();
     einheit = null;
     deutschUebungId = themaId;
+    deutschUnterthemaId = unterthemaId || null;
     rendere();
     if (typeof window.scrollTo === "function") { window.scrollTo(0, 0); }
   }
@@ -5733,6 +5804,7 @@ const sprech = (function () {
     sprechAudio.stoppe();
     einheit = null;
     deutschUebungId = null;
+    deutschUnterthemaId = null;
     rendere();
   }
   function rendere() {
@@ -5747,12 +5819,14 @@ const sprech = (function () {
       if (ueberschrift) { ueberschrift.hidden = false; ueberschrift.textContent = "Deutsch üben"; }
       if (reihe) { reihe.hidden = true; }
       const inhalt = document.getElementById("sprechInhalt");
-      const paket = DEUTSCH_UEBUNGEN.erzeuge(deutschUebungId, deutschWeltId(), letzteLeseId);
+      const paket = DEUTSCH_UEBUNGEN.erzeuge(deutschUebungId, deutschWeltId(), letzteLeseId, deutschUnterthemaId);
       if (paket.lesetext) { letzteLeseId = paket.lesetext.id; }
+      const aktivUnter = paket.unterthema ? paket.unterthema.id : null;
       extraUebung.rendereRunde(inhalt, paket, {
         figur: DEUTSCH_WELTEN[deutschWeltId()].figur,
         aufZurueck: zurueckZurUebersicht,
-        aufNeu: function () { oeffneDeutschUebung(deutschUebungId); }
+        aufUnterthema: function (neuUnter) { oeffneDeutschUebung(deutschUebungId, neuUnter); },
+        aufNeu: function () { oeffneDeutschUebung(deutschUebungId, aktivUnter); }
       });
     } else {
       if (ueberschrift) { ueberschrift.hidden = false; ueberschrift.textContent = "Hallo " + SPIELERIN + "!"; }

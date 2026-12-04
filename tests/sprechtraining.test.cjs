@@ -149,7 +149,7 @@ test("SPRECH: Übersicht zeigt Welten & 6 Deutsch-Themen und startet Sprechtrain
   const welten = inhalt.querySelectorAll(".deutsch-welt");
   assert.equal(welten.length, 3);
   const kacheln = inhalt.querySelectorAll(".themen-kachel");
-  assert.equal(kacheln.length, 6, "alle 6 Deutsch-Themen gleichberechtigt als Kacheln");
+  assert.equal(kacheln.length, 7, "alle 7 Deutsch-Themen gleichberechtigt als Kacheln");
   assert.equal(kacheln[0].dataset.deutschThema, "sprechtraining");
   assert.equal(inhalt.querySelectorAll(".eltern-kasten").length, 0, "keine Anleitungs-Kästen auf der Startseite");
   const namen = plain(g.run("DEUTSCH_WELTEN.hunde.namen"));
@@ -228,8 +228,8 @@ test("NAVI: Startseite-Knopf geht zum Start des aktuellen Bereichs", () => {
 
   g.nodes.get("abbruchKnopf").emit("click");
   assert.equal(g.nodes.get("sprechBildschirm").hidden, false, "bleibt im Deutsch-Bereich");
-  assert.equal(g.nodes.get("sprechInhalt").querySelectorAll(".themen-kachel").length, 6,
-    "Deutsch-Startseite mit allen 6 Themen, nicht die laufende Übung");
+  assert.equal(g.nodes.get("sprechInhalt").querySelectorAll(".themen-kachel").length, 7,
+    "Deutsch-Startseite mit allen 7 Themen, nicht die laufende Übung");
 
   g.nodes.get("matheUmschalter").emit("click");
   g.nodes.get("abbruchKnopf").emit("click");
