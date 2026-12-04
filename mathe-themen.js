@@ -1,14 +1,15 @@
 /* ------------------------------------------------------------------
    mathe-themen.js
-   8 kindgerechte Mathe-Themen für die 3. Klasse Volksschule (Raum 1000):
+   9 kindgerechte Mathe-Themen für die 3. Klasse Volksschule (Raum 1000):
      1. groessen     – Längen & Gewichte (m/cm, km/m, kg/g)
      2. geld         – Geld: Euro & Cent (Kommaschreibweise, Verdoppeln, Halbieren, Alltag)
-     3. stellenwert  – Zahlen zerlegen, H/Z/E, Nachbarn & Ordnen
-     4. runden       – Runden auf Z/H & Überschlagen
-     5. uhr          – Analoge Uhr (SVG) ablesen & weiterrechnen
-     6. geometrie    – Formen, Körper, Spiegelachsen & Würfelgebäude (SVG)
-     7. mauern       – Rechenmauern & Rechendreiecke
-     8. schriftlich  – Schriftliches Addieren & Subtrahieren Schritt für Schritt
+     3. hunderter    – Über den Hunderter: Einer & Zehner, Ergänzen, Rechenschlangen, Päckchen
+     4. stellenwert  – Zahlen zerlegen, H/Z/E, Nachbarn & Ordnen
+     5. runden       – Runden auf Z/H & Überschlagen
+     6. uhr          – Analoge Uhr (SVG) ablesen & weiterrechnen
+     7. geometrie    – Formen, Körper, Spiegelachsen & Würfelgebäude (SVG)
+     8. mauern       – Rechenmauern & Rechendreiecke
+     9. schriftlich  – Schriftliches Addieren & Subtrahieren Schritt für Schritt
    ------------------------------------------------------------------ */
 (function (umgebung, factory) {
   "use strict";
@@ -41,6 +42,20 @@
         { id: "euro_zu_cent", titel: "Euro → Cent & Zerlegen", merksatz: "1 Euro = 100 Cent. Bei Euro → Cent multiplizieren wir mit 100 (z. B. 5,02 € = 502 c)." },
         { id: "verdoppeln", titel: "Verdoppeln", merksatz: "Das Doppelte bedeutet mal 2. Du kannst den Betrag auch zweimal zusammenzählen." },
         { id: "halbieren", titel: "Halbieren", merksatz: "Die Hälfte bedeutet durch 2. Prüfe dein Ergebnis, indem du es wieder verdoppelst!" }
+      ]
+    },
+    {
+      id: "hunderter",
+      symbol: "💯",
+      titel: "Über den Hunderter",
+      kurz: "Einer und Zehner über und unter den Hunderter rechnen, ergänzen und Rechenschlangen lösen",
+      anzahl: 8,
+      unterthemen: [
+        { id: "gemischt", titel: "Gemischt", merksatz: "Rechne zuerst bis zum Hunderter und dann weiter: 395 + 8 = 395 + 5 + 3 = 403." },
+        { id: "einer", titel: "Einer über den Hunderter", merksatz: "Zuerst zum Hunderter: 395 + 8 → 395 + 5 = 400, dann + 3 = 403. Rückwärts genauso: 504 − 7 → 504 − 4 = 500, dann − 3 = 497." },
+        { id: "zehner", titel: "Zehnerzahlen", merksatz: "Denk an die kleine Aufgabe: 4 + 3 = 7, also 40 + 30 = 70 und 240 + 30 = 270." },
+        { id: "zehner_ueber", titel: "Zehner über den Hunderter", merksatz: "Zurück zum Hunderter und dann weiter: 180 + 50 = 180 + 20 + 30 = 230 · 240 − 60 = 240 − 40 − 20 = 180." },
+        { id: "schlangen", titel: "Schlangen & Päckchen", merksatz: "Rechne Schritt für Schritt: Das Ergebnis ist immer der Anfang der nächsten Aufgabe. Bei Päckchen: Was ändert sich von Zeile zu Zeile?" }
       ]
     },
     {
@@ -1111,6 +1126,286 @@
   }
 
   /* =====================================================================
+     9. ÜBER DEN HUNDERTER (Einer & Zehner, Ergänzen, Schlangen, Päckchen)
+     Jede Aufgabe trägt „kontrollen“ = [[a, op, b, c], …] zur Selbstprüfung.
+     ===================================================================== */
+
+  function rechne(a, op, b) { return op === "+" ? a + b : a - b; }
+  function zeichen(op) { return op === "+" ? "+" : "\u2212"; }
+  function zufallsOp() { return Math.random() < 0.5 ? "+" : "-"; }
+
+  function hAufgabe(praefix, schluessel, badge, frage, ausdruck, felder, kontrollen, erklaerung) {
+    return {
+      id: neueId(praefix), typ: "felder", schluessel: schluessel, badge: badge,
+      frage: frage, ausdruck: ausdruck, felder: felder, kontrollen: kontrollen, erklaerung: erklaerung
+    };
+  }
+
+  /* 395 + 8 = ? · 504 − 7 = ? */
+  function baueHEiner() {
+    var op = zufallsOp();
+    var h = zufall(2, 9) * 100;
+    var d = zufall(1, 6);
+    var a = op === "+" ? h - d : h + d;
+    var b = zufall(d + 1, 9);
+    var c = rechne(a, op, b);
+    return hAufgabe("hun", "he|" + a + op + b, "Einer über den Hunderter",
+      "Rechne zuerst bis zum Hunderter:", a + " " + zeichen(op) + " " + b + " =",
+      [{ korrekt: c, max: 4 }], [[a, op, b, c]],
+      a + " " + zeichen(op) + " " + d + " = " + h + ", dann " + zeichen(op) + " " + (b - d) + " = " + c + ".");
+  }
+
+  /* 396 + _ = 403 · 702 − _ = 695 */
+  function baueHEinerLuecke() {
+    var op = zufallsOp();
+    var h = zufall(2, 9) * 100;
+    var d = zufall(1, 5);
+    var a = op === "+" ? h - d : h + d;
+    var b = d + zufall(1, 9 - d);
+    var c = rechne(a, op, b);
+    return hAufgabe("hun", "hel|" + a + op + b, "Welche Zahl fehlt?",
+      "Welche Zahl fehlt?", a + " " + zeichen(op),
+      [{ korrekt: b, max: 1, einheit: "= " + c }], [[a, op, b, c]],
+      a + " " + zeichen(op) + " " + b + " = " + c + ".");
+  }
+
+  /* Rechentabelle: 498 + 5 / 8 / 6 */
+  function baueHTabelle() {
+    var op = zufallsOp();
+    var h = zufall(2, 9) * 100;
+    var d = zufall(1, 4);
+    var a = op === "+" ? h - d : h + d;
+    var zahlen = mische([5, 6, 7, 8, 9]).slice(0, 3);
+    var felder = [];
+    var kontrollen = [];
+    zahlen.forEach(function (b) {
+      var c = rechne(a, op, b);
+      felder.push({ vor: zeichen(op) + " " + b + " =", korrekt: c, max: 4 });
+      kontrollen.push([a, op, b, c]);
+    });
+    return hAufgabe("hun", "ht|" + a + op + zahlen.join(","), "Rechentabelle",
+      "Rechentabelle: Rechne mit " + a + ":", String(a), felder, kontrollen,
+      kontrollen.map(function (k) { return k[0] + " " + zeichen(k[1]) + " " + k[2] + " = " + k[3]; }).join(" · ") + ".");
+  }
+
+  /* Päckchen fortsetzen (Einer: 298+3, 298+4, 298+5 → 298+6 · Zehner: 290+30, 380+40, 470+50 → 560+60) */
+  function bauePaeckchen(einheit) {
+    var op = zufallsOp();
+    var H = zufall(2, 7) * 100;
+    var d = zufall(1, einheit === 1 ? 5 : 8) * einheit;
+    var a0 = op === "+" ? H - d : H + d;
+    var b0 = zufall(1, 9) * einheit;
+    var aSchritt = waehle(einheit === 1 ? [0, 0, 100, 200] : [0, 100, 90, 110, -90]);
+    var bSchritt = waehle(einheit === 1 ? [1, 2, -1, 0] : [10, -10, 0]);
+    if (aSchritt === 0 && bSchritt === 0) { return null; }
+    var zeilen = [];
+    for (var i = 0; i < 4; i++) {
+      var a = a0 + aSchritt * i;
+      var b = b0 + bSchritt * i;
+      if (b < einheit || b > 9 * einheit || a < 100 || a > 990) { return null; }
+      var c = rechne(a, op, b);
+      if (c < 10 || c > 1000) { return null; }
+      var kreuzt = op === "+" ? Math.floor(c / 100) > Math.floor(a / 100) : Math.floor(c / 100) < Math.floor(a / 100);
+      if (!kreuzt) { return null; }
+      zeilen.push([a, op, b, c]);
+    }
+    var gezeigt = zeilen.slice(0, 3).map(function (k) {
+      return k[0] + " " + zeichen(op) + " " + k[2] + " = " + k[3];
+    }).join(" · ");
+    var letzte = zeilen[3];
+    return hAufgabe("hun", "hp" + einheit + "|" + zeilen.map(function (k) { return k.join(""); }).join(";"),
+      "Päckchen fortsetzen",
+      "Setze das Päckchen fort: " + gezeigt + ". Wie heißt die nächste Aufgabe?", null,
+      [
+        { korrekt: letzte[0], max: 4, einheit: zeichen(op) },
+        { korrekt: letzte[2], max: 2, einheit: "=" },
+        { korrekt: letzte[3], max: 4 }
+      ],
+      zeilen,
+      "Nächste Aufgabe: " + letzte[0] + " " + zeichen(op) + " " + letzte[2] + " = " + letzte[3] + ".");
+  }
+  function bauePaeckchenEiner() { return bauePaeckchen(1); }
+  function bauePaeckchenZehner() { return bauePaeckchen(10); }
+
+  /* Von kleinen zu großen Aufgaben: 5+2, 50+20, 150+20, 750+20 */
+  function baueHAnalogie() {
+    var op = zufallsOp();
+    var k1, k2;
+    if (op === "+") { k1 = zufall(1, 7); k2 = zufall(1, 9 - k1); }
+    else { k1 = zufall(2, 9); k2 = zufall(1, k1 - 1); }
+    var h1 = zufall(1, 4) * 100;
+    var h2 = zufall(h1 / 100 + 1, 9) * 100;
+    var zeilen = [
+      [k1, op, k2, rechne(k1, op, k2)],
+      [k1 * 10, op, k2 * 10, rechne(k1 * 10, op, k2 * 10)],
+      [h1 + k1 * 10, op, k2 * 10, rechne(h1 + k1 * 10, op, k2 * 10)],
+      [h2 + k1 * 10, op, k2 * 10, rechne(h2 + k1 * 10, op, k2 * 10)]
+    ];
+    return hAufgabe("hun", "ha|" + zeilen.map(function (k) { return k.join(""); }).join(";"),
+      "Kleine Aufgabe hilft",
+      "Von kleinen zu großen Aufgaben:", null,
+      zeilen.map(function (k) {
+        return { vor: k[0] + " " + zeichen(op) + " " + k[2] + " =", korrekt: k[3], max: 4 };
+      }),
+      zeilen,
+      "Die kleine Aufgabe " + k1 + " " + zeichen(op) + " " + k2 + " = " + zeilen[0][3] + " hilft bei allen großen Aufgaben.");
+  }
+
+  /* Zehner ohne Hunderterübergang: 240 + 30 · 670 − 30 (optional mit Lücke) */
+  function baueHZehnerOhne(luecke) {
+    var op = zufallsOp();
+    var h = zufall(1, 9) * 100;
+    var t1, t2;
+    if (op === "+") { t1 = zufall(0, 8); t2 = zufall(1, 9 - t1); }
+    else { t1 = zufall(1, 9); t2 = zufall(1, t1); }
+    var a = h + t1 * 10;
+    var b = t2 * 10;
+    var c = rechne(a, op, b);
+    var kl = rechne(t1, op, t2);
+    var erkl = "Kleine Aufgabe: " + t1 + " " + zeichen(op) + " " + t2 + " = " + kl + ", also " + a + " " + zeichen(op) + " " + b + " = " + c + ".";
+    if (luecke) {
+      return hAufgabe("hun", "hzl|" + a + op + b, "Welche Zahl fehlt?", "Welche Zehnerzahl fehlt?",
+        a + " " + zeichen(op), [{ korrekt: b, max: 3, einheit: "= " + c }], [[a, op, b, c]], erkl);
+    }
+    return hAufgabe("hun", "hz|" + a + op + b, "Zehnerzahlen", "Denk an die kleine Aufgabe:",
+      a + " " + zeichen(op) + " " + b + " =", [{ korrekt: c, max: 4 }], [[a, op, b, c]], erkl);
+  }
+  function baueHZehnerOhneDirekt() { return baueHZehnerOhne(false); }
+  function baueHZehnerOhneLuecke() { return baueHZehnerOhne(true); }
+
+  /* Ergänze zum nächsten Hunderter: 410 + _ = 500 · Subtrahiere vom Hunderter: 300 − 70 */
+  function baueHErgaenzen() {
+    var h = zufall(0, 9) * 100;
+    var t = zufall(1, 9);
+    var a = h + t * 10;
+    var ziel = h + 100;
+    var b = ziel - a;
+    return hAufgabe("hun", "her|" + a, "Ergänze zum Hunderter", "Ergänze zum nächsten Hunderter:",
+      a + " +", [{ korrekt: b, max: 3, einheit: "= " + ziel }], [[a, "+", b, ziel]],
+      a + " + " + b + " = " + ziel + ".");
+  }
+  function baueHVomHunderter() {
+    var a = zufall(2, 9) * 100;
+    var b = zufall(1, 9) * 10;
+    var c = a - b;
+    return hAufgabe("hun", "hvh|" + a + "-" + b, "Vom Hunderter", "Subtrahiere vom Hunderter:",
+      a + " \u2212 " + b + " =", [{ korrekt: c, max: 3 }], [[a, "-", b, c]],
+      a + " \u2212 " + b + " = " + c + " (zurück über den Hunderter).");
+  }
+
+  /* Rechne immer + 40: 520 → 560, 740 → 780, ? → 290 */
+  function baueHOperator() {
+    var op = zufallsOp();
+    var dt = zufall(2, 8);
+    var delta = dt * 10;
+    var starts = [];
+    var gesehen = new Set();
+    while (starts.length < 3) {
+      var h = zufall(1, 9) * 100;
+      var t = op === "+" ? zufall(0, 9 - dt) : zufall(dt, 9);
+      var s = h + t * 10;
+      if (!gesehen.has(s)) { gesehen.add(s); starts.push(s); }
+    }
+    var kontrollen = starts.map(function (s) { return [s, op, delta, rechne(s, op, delta)]; });
+    var felder = [
+      { vor: kontrollen[0][0] + " →", korrekt: kontrollen[0][3], max: 4 },
+      { vor: kontrollen[1][0] + " →", korrekt: kontrollen[1][3], max: 4 },
+      { korrekt: kontrollen[2][0], max: 4, einheit: "→ " + kontrollen[2][3] }
+    ];
+    return hAufgabe("hun", "ho|" + op + delta + "|" + starts.join(","), "Rechenpfeil",
+      "Rechne immer " + zeichen(op) + " " + delta + " (beim letzten fehlt die Startzahl):", null,
+      felder, kontrollen,
+      kontrollen.map(function (k) { return k[0] + " " + zeichen(op) + " " + delta + " = " + k[3]; }).join(" · ") + ".");
+  }
+
+  /* Zehner MIT Hunderterübergang: 180 + 50 · 240 − 60 (optional mit Lücke) */
+  function zehnerUeberZahlen() {
+    var op = zufallsOp();
+    var h, t1, t2;
+    if (op === "+") { h = zufall(1, 8) * 100; t1 = zufall(2, 9); t2 = zufall(11 - t1, 9); }
+    else { h = zufall(2, 9) * 100; t1 = zufall(1, 8); t2 = zufall(t1 + 1, 9); }
+    var a = h + t1 * 10;
+    var b = t2 * 10;
+    return { op: op, h: h, a: a, b: b, c: rechne(a, op, b), t1: t1 };
+  }
+  function baueHZehnerUeber(luecke) {
+    var z = zehnerUeberZahlen();
+    var hundert = z.op === "+" ? z.h + 100 : z.h;
+    var teil1 = z.op === "+" ? hundert - z.a : z.a - hundert;
+    var erkl = z.a + " " + zeichen(z.op) + " " + teil1 + " = " + hundert + ", dann " + zeichen(z.op) + " " + (z.b - teil1) + " = " + z.c + ".";
+    if (luecke) {
+      return hAufgabe("hun", "hul|" + z.a + z.op + z.b, "Welche Zahl fehlt?", "Welche Zehnerzahl fehlt?",
+        z.a + " " + zeichen(z.op), [{ korrekt: z.b, max: 3, einheit: "= " + z.c }], [[z.a, z.op, z.b, z.c]], erkl);
+    }
+    return hAufgabe("hun", "hu|" + z.a + z.op + z.b, "Zehner über den Hunderter", "Gib acht auf den Stellenwert:",
+      z.a + " " + zeichen(z.op) + " " + z.b + " =", [{ korrekt: z.c, max: 4 }], [[z.a, z.op, z.b, z.c]], erkl);
+  }
+  function baueHZehnerUeberDirekt() { return baueHZehnerUeber(false); }
+  function baueHZehnerUeberLuecke() { return baueHZehnerUeber(true); }
+
+  /* Zerlegen über den Hunderter: 180 + 50 = 180 + 20 + 30 = 230 */
+  function baueHZerlegen() {
+    var z = zehnerUeberZahlen();
+    var hundert = z.op === "+" ? z.h + 100 : z.h;
+    var teil1 = z.op === "+" ? hundert - z.a : z.a - hundert;
+    var teil2 = z.b - teil1;
+    var zz = zeichen(z.op);
+    return hAufgabe("hun", "hzr|" + z.a + z.op + z.b, "Zurück zum Hunderter",
+      "Zerlege die Zehnerzahl: zuerst zum Hunderter, dann weiter!", null,
+      [
+        { vor: z.a + " " + zz + " " + z.b + " = " + z.a + " " + zz, korrekt: teil1, max: 2, einheit: zz },
+        { korrekt: teil2, max: 2, einheit: "=" },
+        { korrekt: z.c, max: 4 }
+      ],
+      [[z.a, z.op, z.b, z.c], [z.a, z.op, teil1, hundert], [hundert, z.op, teil2, z.c]],
+      z.a + " " + zz + " " + teil1 + " = " + hundert + ", " + hundert + " " + zz + " " + teil2 + " = " + z.c + ".");
+  }
+
+  /* Rechenschlange: 190 + 70 = 260 + 40 = 300 + 80 = … */
+  function baueHSchlange() {
+    var cur = zufall(1, 8) * 100 + zufall(1, 9) * 10;
+    var start = cur;
+    var felder = [];
+    var kontrollen = [];
+    var uebergaenge = 0;
+    for (var i = 0; i < 5; i++) {
+      var delta = zufall(2, 9) * 10;
+      var op = zufallsOp();
+      var next = rechne(cur, op, delta);
+      if (next < 100 || next > 990) { op = op === "+" ? "-" : "+"; next = rechne(cur, op, delta); }
+      if (next < 100 || next > 990) { return null; }
+      if (Math.floor(next / 100) !== Math.floor(cur / 100) && next % 100 !== 0) { uebergaenge += 1; }
+      felder.push({ vor: zeichen(op) + " " + delta + " =", korrekt: next, max: 4 });
+      kontrollen.push([cur, op, delta, next]);
+      cur = next;
+    }
+    if (uebergaenge < 3) { return null; }
+    return hAufgabe("hun", "hs|" + start + "|" + kontrollen.map(function (k) { return k[1] + k[2]; }).join(""),
+      "Rechenschlange", "Rechenschlange: Das Ergebnis ist immer der Anfang der nächsten Aufgabe!", String(start),
+      felder, kontrollen,
+      kontrollen.map(function (k) { return k[0] + " " + zeichen(k[1]) + " " + k[2] + " = " + k[3]; }).join(" → ") + ".");
+  }
+
+  function baueHunderter(anzahl, unterthemaId) {
+    var gens;
+    if (unterthemaId === "einer") {
+      gens = [baueHEiner, baueHEiner, baueHEinerLuecke, baueHTabelle, bauePaeckchenEiner];
+    } else if (unterthemaId === "zehner") {
+      gens = [baueHAnalogie, baueHZehnerOhneDirekt, baueHZehnerOhneLuecke, baueHErgaenzen, baueHVomHunderter, baueHOperator];
+    } else if (unterthemaId === "zehner_ueber") {
+      gens = [baueHZehnerUeberDirekt, baueHZehnerUeberDirekt, baueHZehnerUeberLuecke, baueHZerlegen, bauePaeckchenZehner];
+    } else if (unterthemaId === "schlangen") {
+      gens = [baueHSchlange, baueHSchlange, bauePaeckchenEiner, bauePaeckchenZehner, baueHTabelle];
+    } else {
+      gens = [
+        baueHEiner, baueHEinerLuecke, baueHTabelle, baueHAnalogie, baueHErgaenzen, baueHVomHunderter,
+        baueHZehnerUeberDirekt, baueHZehnerUeberLuecke, baueHZerlegen, baueHSchlange, bauePaeckchenEiner, bauePaeckchenZehner
+      ];
+    }
+    return sammleEinzigartig(gens, anzahl || 8);
+  }
+
+  /* =====================================================================
      Öffentliche Schnittstelle
      ===================================================================== */
 
@@ -1124,6 +1419,7 @@
     var aufgaben;
     if (themaId === "groessen") { aufgaben = baueGroessen(info.anzahl, welt); }
     else if (themaId === "geld") { aufgaben = baueGeld(info.anzahl, aktivUnter ? aktivUnter.id : "gemischt"); }
+    else if (themaId === "hunderter") { aufgaben = baueHunderter(info.anzahl, aktivUnter ? aktivUnter.id : "gemischt"); }
     else if (themaId === "stellenwert") { aufgaben = baueStellenwert(info.anzahl); }
     else if (themaId === "runden") { aufgaben = baueRunden(info.anzahl); }
     else if (themaId === "uhr") { aufgaben = baueUhr(info.anzahl); }

@@ -531,6 +531,17 @@ Der Desktop-Starter beachtet Tags nicht; er holt beim Start nur den Stand auf
 
 ## Versionshistorie
 
+### 1.3.8 — Neues 9. Mathe-Thema „💯 Über den Hunderter“
+
+- **9. Mathe-Thema auf der Startseite:** `💯 Über den Hunderter`
+  (`mathe-themen.js`) mit 5 direkt umschaltbaren Schwerpunkten (**Gemischt**,
+  **Einer über den Hunderter**, **Zehnerzahlen**, **Zehner über den Hunderter**,
+  **Schlangen & Päckchen**) und passendem Merksatz.
+- **Alle Aufgabentypen abgedeckt:** Einer/Zehner über und unter den Hunderter,
+  kleine-zu-große Analogien, Zerlegen über den Hunderter, Lückenaufgaben,
+  Ergänzen/Subtrahieren am Hunderter, Rechentabellen, Rechenpfeile,
+  Rechenschlangen und Päckchen fortsetzen (248 Node-Tests grün).
+
 ### 1.3.7 — Neues Deutsch-Thema „⏳ Verben & Perfekt“
 
 - **Neues 7. Deutsch-Thema auf der Startseite:** `⏳ Verben & Perfekt`

@@ -16,8 +16,8 @@ const JETZT = "2026-11-22T10:00:00Z";
    1. MATHE-THEMEN: mathematische Korrektheit über viele Runden
    ========================================================================= */
 
-test("MATHE-THEMEN: alle 8 Themen erzeugen gültige, eindeutige Aufgaben", () => {
-  assert.equal(MATHE_THEMEN.THEMEN.length, 8);
+test("MATHE-THEMEN: alle 9 Themen erzeugen gültige, eindeutige Aufgaben", () => {
+  assert.equal(MATHE_THEMEN.THEMEN.length, 9);
   for (const thema of MATHE_THEMEN.THEMEN) {
     for (let r = 0; r < 30; r++) {
       const paket = MATHE_THEMEN.erzeuge(thema.id, ["bluey", "gabby", "doozie"][r % 3]);
@@ -102,6 +102,28 @@ test("MATHE-THEMEN: Geld-Thema (Euro & Cent) prüft Komma/Nullen genau und alle 
       assert.equal(paket.aufgaben.length, 8);
       const schluessel = paket.aufgaben.map(a => a.schluessel);
       assert.equal(new Set(schluessel).size, 8, "doppelte Geld-Aufgabe in " + id);
+    }
+  }
+});
+
+test("MATHE-THEMEN: Über den Hunderter prüft alle 5 Unterthemen und Rechenkontrollen", () => {
+  const unter = ["gemischt", "einer", "zehner", "zehner_ueber", "schlangen"];
+  for (const id of unter) {
+    for (let r = 0; r < 20; r++) {
+      const paket = MATHE_THEMEN.erzeuge("hunderter", "bluey", id);
+      assert.equal(paket.unterthema.id, id);
+      assert(typeof paket.merksatz === "string" && paket.merksatz.length > 10);
+      assert.equal(paket.aufgaben.length, 8, id + ": falsche Aufgabenanzahl");
+      const schluessel = paket.aufgaben.map(a => a.schluessel);
+      assert.equal(new Set(schluessel).size, 8, id + ": doppelte Aufgabe in Runde");
+      for (const a of paket.aufgaben) {
+        assert.equal(a.typ, "felder");
+        assert(Array.isArray(a.kontrollen) && a.kontrollen.length >= 1, id + ": Kontrollen fehlen");
+        for (const [x, op, y, erg] of a.kontrollen) {
+          assert.equal(op === "+" ? x + y : x - y, erg, id + ": Rechenfehler " + [x, op, y, erg]);
+          assert(erg >= 0 && erg <= 1000, id + ": Ergebnis außerhalb 0..1000: " + erg);
+        }
+      }
     }
   }
 });
@@ -369,10 +391,10 @@ test("UI: alle 5 Deutsch-Übungen lassen sich vollständig durchspielen und korr
    3. UI-INTEGRATION: Mathe-Themen & Deutsch-Übungen im DOM
    ========================================================================= */
 
-test("UI: Mathe-Startseite zeigt alle 8 Mathe-Themen inkl. Geld-Unterthemen und bewertet ohne Bonussterne zu ändern", () => {
+test("UI: Mathe-Startseite zeigt alle 9 Mathe-Themen inkl. Geld & Hunderter-Unterthemen und bewertet ohne Bonussterne zu ändern", () => {
   const g = game({}, { now: JETZT });
   const kacheln = g.nodes.get("matheThemenListe").querySelectorAll(".themen-kachel");
-  assert.equal(kacheln.length, 8);
+  assert.equal(kacheln.length, 9);
 
   // Jedes Thema lässt sich öffnen und prüfen
   for (const thema of MATHE_THEMEN.THEMEN) {
@@ -399,6 +421,17 @@ test("UI: Mathe-Startseite zeigt alle 8 Mathe-Themen inkl. Geld-Unterthemen und 
   assert.equal(aktivReiter.length, 1);
   assert.equal(aktivReiter[0].dataset.unterthema, "cent_zu_euro");
   assert(geldInhalt.querySelectorAll(".extra-euro").length >= 4, "Euro-Komma-Eingabefelder vorhanden");
+
+  // Hunderter-Thema: Unterthemen-Reiter umschalten und Schlangen/Päckchen prüfen
+  g.run("extraUebung.oeffneMatheThema('hunderter')");
+  const hInhalt = g.nodes.get("matheThemaInhalt");
+  const hReiter = hInhalt.querySelectorAll(".extra-unterthema");
+  assert.equal(hReiter.length, 5, "5 Unterthemen-Reiter im Hunderter-Thema");
+  assert(hInhalt.querySelector(".extra-merksatz"), "Merksatz wird angezeigt");
+  hReiter[4].emit("click"); // Schlangen & Päckchen
+  const hAktiv = hInhalt.querySelectorAll(".extra-unterthema").filter(k => k.classList.contains("aktiv"));
+  assert.equal(hAktiv.length, 1);
+  assert.equal(hAktiv[0].dataset.unterthema, "schlangen");
 
   assert.equal(g.data().bonusGesamt, 0, "Extra-Übungen verändern keine Bonussterne");
   assert.equal(g.data().runden.length, 0, "Extra-Übungen verändern nicht die Quiz-Statistik");

@@ -11,7 +11,7 @@
 const SPIELERIN = "Emma";
 
 /* Programmversion für den Reiter „Version" in den Einstellungen; Historie im README. */
-const APP_VERSION = "1.3.7";
+const APP_VERSION = "1.3.8";
 const VERSION_STAND = "4. Dezember 2026";
 
 const EINSTELLUNGEN = {
